@@ -189,3 +189,106 @@ Output rules:
 1. **署名即担责**：PR 作者必须能解释每一处状态转换与失败路径。被问到“这里为什么这样写”而回答“AI 生成的”，直接关闭 PR。
 2. **第 2 次出现就转机器规则**：同一类 AI 问题在 Review 中出现第二次，停止口头提醒，立刻固化为 lint 规则、Hook 检查或 `AGENTS.md` 禁令，持续压低人工审查成本。
 3. **每周抽样审计“全绿 PR”**：每周抽查 2–3 个已合入的 AI 主导 PR，专门复盘测试真实性与架构侵蚀，防止团队在“CI 全绿”的幻觉下积累隐性技术债。
+
+---
+
+## 六、技术栈落地示例：Go + Modern C/C++（音视频/RTC）+ CGO/SWIG
+
+面向 **Go（高并发微服务/分布式中间件）+ Modern C/C++（FFmpeg/WebRTC/GStreamer/Android NDK）+ CGO/SWIG 桥接**的技术栈，通用 Web/CRUD 规则无法覆盖核心风险（内存与句柄泄漏、数据竞争、实时线程阻塞、PTS/时钟回绕、Goroutine 泄漏、跨 CGO 生命周期错配），必须按语言边界拆分层级并绑定对应的 Sanitizer / Race 检测器。
+
+### 1. 规则目录分层（按路径条件加载，避免上下文污染）
+
+```text
+~/.claude/CLAUDE.md              # 个人全局（≤40行）：通用工程铁律
+<repo>/CLAUDE.md                 # 仓库根（≤80行）：构建入口、目录依赖、标杆文件
+<repo>/.claude/rules/
+  ├── cpp-media.md               # paths: **/*.{c,cc,cpp,h,hpp}
+  ├── go-backend.md              # paths: **/*.go
+  ├── cgo-bridge.md              # paths: **/*cgo*, **/*.i, **/bridge/**
+  └── proto-api.md               # paths: **/*.proto, **/*.api
+<repo>/.claude/settings.json     # Hooks 路由配置
+```
+
+### 2. 分语言核心 Rules（`.claude/rules/`）
+
+#### `cpp-media.md`（Modern C++ / FFmpeg / WebRTC / GStreamer / NDK）
+- **资源所有权强制 RAII**：FFmpeg 裸对象（`AVFrame` / `AVPacket` / `AVFormatContext` / `AVCodecContext` / `SwsContext` / `SwrContext`）一律封装进自定义 `std::unique_ptr<T, Deleter>`；循环复用前必须 `av_packet_unref` / `av_frame_unref`；GStreamer 显式标注 `transfer full / floating / none`。
+- **实时音视频热路径红线**：采集/渲染回调、RTP 收发、编解码线程内**禁止**阻塞 IO、重锁竞争、逐帧 `malloc`/`new`/`std::vector` 扩容、同步写盘日志；帧缓冲用预分配对象池或 ring buffer，禁止多余整帧 `memcpy`。
+- **时间基与协议回绕**：严禁混用 `AVRational` time_base（stream / codec / 90kHz RTP / ms）；所有换算走 `av_rescale_q`；必须处理 `AV_NOPTS_VALUE` 以及 RTP 16-bit seq / 32-bit timestamp 回绕。
+- **编解码状态机**：FFmpeg 必须走完整的 `avcodec_send_packet` / `avcodec_receive_frame` 循环，严格区分 `AVERROR(EAGAIN)`、`AVERROR_EOF` 与真错误；EOF 时必须 flush 排空缓冲帧。
+- **JNI / Android NDK**：严禁跨线程缓存 `JNIEnv*`；子线程经 `JavaVM::AttachCurrentThread` 获取并在退出前 Detach；循环内 `LocalRef` 必须 `DeleteLocalRef`。
+- **安全与步长计算**：禁止裸 `new`/`delete`；步长（`linesize` / stride）与缓冲区偏移计算禁止有符号/无符号隐式窄化，关键返回值标 `[[nodiscard]]`。
+
+#### `go-backend.md`（Go / Kratos / Go-Zero / gRPC / NSQ / 存储）
+- **Goroutine 退出保证**：每个 `go func()` 必须绑定 `ctx.Done()` 或由 `errgroup` / `sync.WaitGroup` 回收；禁止无界派生 goroutine（必须配 worker pool 或信号量）。
+- **Context 贯通**：请求链路（gRPC / HTTP / DB / Redis / NSQ）透传 `context.Context`，禁止内部擅自用 `context.Background()` 截断超时与 cancel。
+- **锁与 Channel 纪律**：明确 channel 关闭权（仅 sender 关闭）；**严禁持锁做网络 IO / RPC / channel 阻塞操作**；多锁场景注释锁序；禁止拷贝 `sync.Mutex`。
+- **错误语义**：保留错误链（`fmt.Errorf("...: %w", err)`），用 `errors.Is` / `errors.As` 判定，禁止字符串匹配；禁止 `_ =` 静默忽略写流 `Close()` / `Flush()` 错误。
+- **热路径内存防坑**：大 buffer 走 `sync.Pool`（归还前 Reset 并设上限防大块内存钉死）；`for-select` 内禁用 `time.After`（用 `time.NewTimer` + `Reset`）；HTTP `resp.Body` 必须 drain + `Close()` 保连接复用；避免小切片引用超大底层数组。
+- **分布式与分层**：NSQ 消费与 RPC 重试必须具备幂等键与有界退避；Kratos / Go-Zero 严格单向分层（`service/handler → biz/logic → data`），禁止把 ORM struct 直接暴露为 API / proto DTO。
+
+#### `cgo-bridge.md`（CGO / SWIG 跨语言边界）
+- 严禁将含 Go 指针的结构体交给 C 持久化（违反 cgo pointer passing rules 直接 panic）。
+- 跨边界内存谁分配谁释放，Go 侧用显式 `Close()` + `defer C.free`，**禁止依赖 `runtime.SetFinalizer` 回收大帧 C 内存**。
+- 禁止在音视频逐帧热路径频繁跨越 CGO 边界（把 media pipeline 留在 C++，Go 只管控制面/信令面，或批量传递）。
+
+### 3. Claude Code Hooks 路由配置（`.claude/settings.json`）
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "scripts/claude-hooks/guard-protected-and-tests.sh"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "scripts/claude-hooks/fast-check-on-save.sh"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "scripts/claude-hooks/verify-before-stop.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+**三个脚本职责**：
+1. **`guard-protected-and-tests.sh`（< 200ms）**：拦截未授权修改 `go.sum`、`CMakePresets.json`、`.github/workflows/**`、`migrations/**`；拦截写入新增 `//nolint`、`#pragma clang diagnostic ignored`、`t.Skip(`、`GTEST_SKIP(`。
+2. **`fast-check-on-save.sh`（< 3s）**：`.go` 跑 `gofmt -w "$FILE" && go vet "$(dirname "$FILE")"`；`.c/.cc/.cpp/.h/.hpp` 跑 `clang-format -i "$FILE"`，存在 `build/compile_commands.json` 时追加高信号 `clang-tidy -p build --checks='-*,bugprone-*,clang-analyzer-*,cppcoreguidelines-owning-memory' "$FILE"`。
+3. **`verify-before-stop.sh`（< 30s）**：有 `.go` 改动仅对受影响包跑 `go test -race -count=1 <pkgs>` + `golangci-lint run --new-from-rev=HEAD`；有 C/C++ 改动用预建 **ASan + UBSan** 构建目录（`build-asan`，CMake + Ninja 增量编译）跑受影响的 GTest。
+
+### 4. Go 与 C/C++ 差异化 CI 门禁及专项 Review
+
+| 门禁维度 | Go 栈（微服务 / 中间件） | C/C++ 栈（FFmpeg / WebRTC / NDK） |
+| :--- | :--- | :--- |
+| **静态分析** | `golangci-lint` 开启 `errcheck`, `bodyclose`, `govet`, `nilerr`, `staticcheck`, `depguard`（锁分层依赖） | `-Wall -Wextra -Werror` + `clang-tidy`（`bugprone-*`, `clang-analyzer-*`, `performance-*`, `concurrency-*`） |
+| **动态检测（核心）** | `go test -race` + `uber-go/goleak` 自动捕获 goroutine 泄漏 | 双构建矩阵：**ASan + UBSan** 跑全量 GTest；RTC / 多线程模块强制加跑 **TSan** |
+| **性能回归** | 关键热路径 `go test -bench -benchmem` + `benchstat` 卡 `allocs/op` 与 `B/op` | 编解码/滤波基准测试记录单帧延迟 P99 与堆分配次数，防引入多余 `malloc`/`memcpy` |
+| **接口与 ABI 兼容** | `buf breaking` 卡 `.proto` 破坏性变更 | 公开头文件污染检查（禁止公开头透出 FFmpeg / 第三方内部头） |
+
+**独立 Subagent Reviewer 补充核查项**：
+- 审 `.c/.cc/.cpp/.h/.hpp`：强制核查 `AVFrame`/`AVPacket` 释放路径、early-return 泄漏、PTS/seq 回绕、实时线程锁与堆分配、`linesize` 越界。
+- 审 `.go`：强制核查 `go func()` 退出路径、`ctx` 断链、持锁 IO、channel 死锁与重复关闭、`resp.Body` 泄漏。
+- 审 CGO / SWIG：强制核查跨边界指针生命周期、C 侧内存释放、热路径跨界频率。
