@@ -344,23 +344,23 @@ mask_prompt: true
 # -1 表示给所有层都挂 LoRA（比默认 16 层效果稳得多）
 num_layers: -1
 
-# 22 条数据 / batch_size 2 = 11 步/轮，训 80 步约 7 轮（热身数据极少，多训几轮方便看到风格变化）
+# 22 条数据 / batch_size 2 = 11 步/轮，训 30 步约 2.7 轮（降低 lr/scale 并增大 dropout 防止小样本过拟合与复读）
 batch_size: 2
-iters: 80
-learning_rate: 1e-4
+iters: 30
+learning_rate: 5e-5
 
-steps_per_report: 10
-steps_per_eval: 20
+steps_per_report: 5
+steps_per_eval: 10
 val_batches: -1
-save_every: 40
+save_every: 30
 
 adapter_path: "./case1_adapters"
 max_seq_length: 512
 
 lora_parameters:
-  rank: 8
-  scale: 20.0
-  dropout: 0.05
+  rank: 4
+  scale: 10.0
+  dropout: 0.1
 ```
 
 开始训练（在 M4 Max 上全程大概只需要 **30 秒～1 分钟**）：
@@ -369,7 +369,7 @@ lora_parameters:
 mlx_lm.lora -c case1_config.yaml
 ```
 
-观察终端输出：你会看到 `Train loss` 从约 `2.5+` 一路降到 `0.3` 左右，`Val loss` 也随之明显下降。
+观察终端输出：你会看到 `Train loss` 从约 `3.8` 一路降到 `0.45` 左右，`Val loss` 从 `5.6` 降至 `2.1`–`3.0` 左右。
 
 ### 第 4 步：挂载 Adapter 验收对比（用一条模型**从未见过**的新代码！）
 
@@ -648,13 +648,13 @@ data: "./case2_data"
 mask_prompt: true
 num_layers: -1
 
-# 180 条 / batch_size 4 = 45 步/轮，训 135 步 = 刚好 3 轮（Epoch）
+# 180 条 / batch_size 4 = 45 步/轮，训 45 步 = 1 轮（配合温和 lr/scale 学会工单 JSON 同时保留通用对话能力）
 batch_size: 4
-iters: 135
-learning_rate: 5e-5
+iters: 45
+learning_rate: 2e-5
 
 steps_per_report: 15
-steps_per_eval: 45
+steps_per_eval: 15
 val_batches: -1
 save_every: 45
 
@@ -662,9 +662,9 @@ adapter_path: "./case2_adapters"
 max_seq_length: 512
 
 lora_parameters:
-  rank: 16
-  scale: 20.0
-  dropout: 0.05
+  rank: 8
+  scale: 10.0
+  dropout: 0.1
 ```
 
 开始训练（M4 Max 上大约 1–2 分钟）：
@@ -698,7 +698,7 @@ mlx_lm.generate \
 
 当你跑通上面流程后，改两个配置再跑一遍，你对微调的理解会直接上一个台阶：
 
-1. **实验 A（感受过拟合）**：把 `iters` 从 `135` 改成 `600`，观察终端里 `Val loss` 是怎么先降后升的，以及防退化体检时模型是否开始说胡话。
+1. **实验 A（感受过拟合）**：把 `iters` 从 `45` 改成 `300`（或 `600`），观察终端里 `Val loss` 是怎么先降后升的，以及防退化体检时模型是否开始说胡话。
 2. **实验 B（感受模型尺寸差异）**：把 `model` 换成 `mlx-community/Qwen2.5-7B-Instruct-4bit`，看看 7B 模型在你的 M4 Max 上的内存占用、训练速度和评测分数提升。
 
 ---

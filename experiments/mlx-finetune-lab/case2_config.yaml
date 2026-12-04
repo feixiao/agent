@@ -6,13 +6,13 @@ data: "./case2_data"
 mask_prompt: true
 num_layers: -1
 
-# 180 条 / batch_size 4 = 45 步/轮，训 135 步 = 刚好 3 轮（Epoch）
+# 180 条 / batch_size 4 = 45 步/轮，训 45 步 = 1 轮（配合温和 lr/scale 学会工单 JSON 同时保留通用对话能力）
 batch_size: 4
-iters: 135
-learning_rate: 5e-5
+iters: 45
+learning_rate: 2e-5
 
 steps_per_report: 15
-steps_per_eval: 45
+steps_per_eval: 15
 val_batches: -1
 save_every: 45
 
@@ -20,6 +20,6 @@ adapter_path: "./case2_adapters"
 max_seq_length: 512
 
 lora_parameters:
-  rank: 16
-  scale: 20.0
-  dropout: 0.05
+  rank: 8
+  scale: 10.0
+  dropout: 0.1
