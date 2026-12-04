@@ -1,0 +1,28 @@
+model: "mlx-community/Qwen2.5-3B-Instruct-4bit"
+train: true
+fine_tune_type: lora
+data: "./case1_data"
+
+# 关键开关：只计算助手回复部分的 loss，忽略 system 和 user 提问
+mask_prompt: true
+
+# -1 表示给所有层都挂 LoRA（比默认 16 层效果更稳）
+num_layers: -1
+
+# 22 条数据 / batch_size 2 = 11 步/轮，训 80 步约 7 轮（热身小数据快速见风格效果）
+batch_size: 2
+iters: 80
+learning_rate: 1e-4
+
+steps_per_report: 10
+steps_per_eval: 20
+val_batches: -1
+save_every: 40
+
+adapter_path: "./case1_adapters"
+max_seq_length: 512
+
+lora_parameters:
+  rank: 8
+  scale: 20.0
+  dropout: 0.05

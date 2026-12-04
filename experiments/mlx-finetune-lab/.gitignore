@@ -1,0 +1,8 @@
+# 运行实验时生成的本地数据、权重与评测报告
+case1_data/
+case2_data/
+case1_adapters/
+case2_adapters/
+case1_fused_model/
+case2_fused_model/
+outputs/
