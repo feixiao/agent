@@ -2,6 +2,7 @@
 
 > **文档定位**：补齐 Agent 工程链路中最贴近底层算力的一环——**云端与端侧推理引擎选型、面向 Agent 负载的 Serving 专项调优、确定性结构化输出（约束解码）及升级验收闭环**。  
 > **边界与前置阅读**：C++/Go 编排框架选型见 [`AGENT_FRAMEWORKS_CPP_GO.md`](../architecture/AGENT_FRAMEWORKS_CPP_GO.md)；本地微调见 [`LLM_FINETUNING_BEGINNER_GUIDE.md`](../training/LLM_FINETUNING_BEGINNER_GUIDE.md)；边缘硬件规范见 [`perception/edge_platforms/README.md`](../../perception/edge_platforms/README.md)；Serving+能力联合评测原理见 [`GBENCH_EVALUATION_DEEP_DIVE.md`](../architecture/GBENCH_EVALUATION_DEEP_DIVE.md)。
+> **资料基准时间**：2026-12（vLLM / SGLang / llama.cpp 启动参数随小版本迭代较快，部署前请以 `--help` 输出为准）。
 
 ---
 
@@ -61,6 +62,38 @@ $$\text{KV}_{\text{bytes}} \approx 2 \times L_{\text{layers}} \times N_{\text{kv
 
 ---
 
+### 2.5 典型生产启动参数模板（vLLM / SGLang / llama.cpp）
+
+```bash
+# 1) vLLM（云端通用默认：开启前缀缓存 + Chunked Prefill + 工具解析器）
+vllm serve Qwen/Qwen3-32B-FP8 \
+  --host 0.0.0.0 --port 8000 \
+  --tensor-parallel-size 2 \
+  --enable-prefix-caching \
+  --enable-chunked-prefill \
+  --max-model-len 32768 \
+  --gpu-memory-utilization 0.90 \
+  --enable-auto-tool-choice \
+  --tool-call-parser hermes
+
+# 2) SGLang（多分支 Agent / 高密度结构化输出：默认启用 RadixAttention）
+python3 -m sglang.launch_server \
+  --model-path Qwen/Qwen3-32B-FP8 \
+  --host 0.0.0.0 --port 30000 \
+  --tp 2 \
+  --context-length 32768 \
+  --mem-fraction-static 0.88 \
+  --tool-call-parser qwen25
+
+# 3) llama.cpp（跨平台端侧/桌面：GGUF Q4_K_M + 前缀缓存复用）
+llama-server \
+  -m models/qwen2.5-3b-instruct-q4_k_m.gguf \
+  --host 127.0.0.1 --port 8080 \
+  --ctx-size 4096 \
+  --parallel 2 \
+  --cache-reuse 256
+```
+
 ## 三、结构化输出与约束解码（Constrained Decoding）
 
 当 Agent 需要输出严格 JSON、路由枚举、SQL 或固定参数协议时，有三条递进工程路线：
@@ -85,6 +118,31 @@ $$\text{KV}_{\text{bytes}} \approx 2 \times L_{\text{layers}} \times N_{\text{kv
    - 约束解码只能保证 JSON 能被 `json.loads()` 解析且字段类型对，**绝不能替代业务层校验**（如金额范围、枚举权限、跨字段一致性与幂等键检查）。
 
 ---
+
+### 3.2 “先思考、后结论”的约束 Schema 与 GBNF 示例
+
+```json
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["reasoning", "action", "target_tool"],
+  "properties": {
+    "reasoning": { "type": "string", "maxLength": 400 },
+    "action": { "type": "string", "enum": ["call_tool", "ask_user", "finish"] },
+    "target_tool": { "type": ["string", "null"], "enum": ["search_docs", "create_ticket", null] }
+  }
+}
+```
+
+对应端侧 `llama.cpp` GBNF 语法（强制字段出现顺序，杜绝空白死循环）：
+
+```ebnf
+root        ::= "{" ws "\"reasoning\":" ws string "," ws "\"action\":" ws action "," ws "\"target_tool\":" ws tool "}"
+action      ::= "\"call_tool\"" | "\"ask_user\"" | "\"finish\""
+tool        ::= "\"search_docs\"" | "\"create_ticket\"" | "null"
+string      ::= "\"" ([^"\\\x00-\x1F] | "\\" ["\\/bfnrt]){1,400} "\""
+ws          ::= [ \t\n]{0,2}
+```
 
 ## 四、Serving 升级与量化验收闭环
 

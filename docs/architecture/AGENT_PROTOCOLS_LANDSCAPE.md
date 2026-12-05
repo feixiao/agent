@@ -2,6 +2,7 @@
 
 > **文档定位**：一张图厘清现代 AI Agent 五层协议栈的**职责边界、线协议差异与组合选型**，避免把 MCP、ACP、A2A、Skills 与底层模型 API 混为一谈。  
 > **边界与前置阅读**：MCP 本地部署实操见 [`experiments/chapter4/DOCKER_DEPLOYMENT.md`](../../experiments/chapter4/DOCKER_DEPLOYMENT.md)；MCP vs Skill Hub 选型细则见 [`mcp-skill-hub`](../../experiments/skills/mcp-skill-hub/SKILL.md)；ACP 在终端智能体中的实战剖析见 [`OMP_VS_CLAUDE_CODE_COMPARISON.md`](OMP_VS_CLAUDE_CODE_COMPARISON.md)；端侧框架见 [`ON_DEVICE_HARNESS_DESIGN.md`](ON_DEVICE_HARNESS_DESIGN.md)。
+> **资料基准时间**：2026-12（MCP、ACP、A2A 与厂商线协议处于快速演进期，落地前请核对对应官方 Spec 最新版本）。
 
 ---
 
@@ -53,6 +54,33 @@ flowchart TB
 
 ---
 
+### 2.1 关键线协议报文示例：Anthropic 显式缓存断点
+
+```json
+{
+  "model": "claude-sonnet-4-6",
+  "max_tokens": 2048,
+  "system": [
+    {
+      "type": "text",
+      "text": "你是确定性代码审计助手，严格遵循工具契约...",
+      "cache_control": { "type": "ephemeral" }
+    }
+  ],
+  "tools": [
+    {
+      "name": "read_file",
+      "description": "按行范围读取工作区文件",
+      "input_schema": { "type": "object", "properties": { "path": { "type": "string" } }, "required": ["path"] },
+      "cache_control": { "type": "ephemeral" }
+    }
+  ],
+  "messages": [
+    { "role": "user", "content": "检查 core/loop/__init__.py 的熔断逻辑" }
+  ]
+}
+```
+
 ## 三、能力接入层：内置原语 × MCP × CLI / Skill
 
 工具接入不是“全部改成 MCP 就最先进”，核心权衡指标是 **线束税（Harness Tax：常驻上下文 Token 开销）** 与 **跨系统复用度**：
@@ -66,6 +94,31 @@ flowchart TB
 > 实战黄金组合（见 [`harness/05 §5`](../../harness/05_harness_developer_implementation_notes.md#L130)）：**少量高确定性内置原语 + 按需披露的 `SKILL.md` + 经渐进式发现（L0→L1→L2）与哈希锁定的受控 MCP 网关**。
 
 ---
+
+### 3.1 MCP JSON-RPC 2.0 典型工具调用报文
+
+```json
+// Harness -> MCP Server (tools/call)
+{
+  "jsonrpc": "2.0",
+  "id": 42,
+  "method": "tools/call",
+  "params": {
+    "name": "jira_get_issue",
+    "arguments": { "issue_key": "ENG-1024" }
+  }
+}
+
+// MCP Server -> Harness (返回 isError 区分业务异常与协议异常)
+{
+  "jsonrpc": "2.0",
+  "id": 42,
+  "result": {
+    "content": [{ "type": "text", "text": "{\"key\":\"ENG-1024\",\"status\":\"In Progress\"}" }],
+    "isError": false
+  }
+}
+```
 
 ## 四、宿主与跨智能体协议：ACP × A2A × 内部 Subagent
 
@@ -84,6 +137,27 @@ flowchart TB
 | **一句话选型** | **凡是同一个团队维护的内部多角色编排，一律先用 Subagent 派生** | **只有确实需要对接外部黑盒 Agent 或跨独立业务域异步交付时，才引入 A2A** |
 
 ---
+
+### 4.3 A2A Agent Card 最小发现描述（`/.well-known/agent.json`）
+
+```json
+{
+  "name": "SecurityAuditAgent",
+  "description": "对指定 Git Commit 执行只读依赖与权限审计",
+  "url": "https://sec-agent.internal.example.com/a2a",
+  "version": "1.2.0",
+  "capabilities": { "streaming": true, "pushNotifications": false },
+  "authentication": { "schemes": ["Bearer"] },
+  "skills": [
+    {
+      "id": "audit_pr_diff",
+      "name": "Audit PR Diff",
+      "inputModes": ["text/plain", "application/json"],
+      "outputModes": ["application/json"]
+    }
+  ]
+}
+```
 
 ## 五、轨迹与观测数据互换格式
 

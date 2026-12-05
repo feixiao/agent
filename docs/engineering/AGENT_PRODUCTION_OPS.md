@@ -2,6 +2,7 @@
 
 > **文档定位**：覆盖 Agent 上线后的**可观测性埋点、SLO 与成本告警、多租户限流降级、变更灰度回滚、线上 Bad Case 数据飞轮**。  
 > **边界与前置阅读**：单机 Harness 执行回路见 [`harness/05`](../../harness/05_harness_developer_implementation_notes.md)；离线评测指标与统计方法见 [`evals/README.md`](../../evals/README.md)；客户现场导入方法论见 [`CLAUDE_FDE_GUIDE.md`](../delivery/CLAUDE_FDE_GUIDE.md)；安全基线见 [`AGENT_SECURITY_THREAT_MODEL.md`](AGENT_SECURITY_THREAT_MODEL.md)。
+> **资料基准时间**：2026-12（OTel GenAI Semantic Conventions 持续演进，接入前请核对所用 SDK 版本）。
 
 ---
 
@@ -44,6 +45,42 @@ flowchart TD
 
 ---
 
+### 1.3 最小可运行 OTel 埋点示例（Python）
+
+```python
+from opentelemetry import trace
+
+tracer = trace.get_tracer("agent.harness")
+
+def run_turn(session_id: str, tenant_id: str, subject_hash: str, scaffold_hash: str):
+    with tracer.start_as_current_span("agent.session") as s_span:
+        s_span.set_attributes({
+            "agent.session_id": session_id,
+            "tenant.id": tenant_id,
+            "eval.subject_hash": subject_hash,
+            "eval.scaffold_hash": scaffold_hash,
+        })
+        with tracer.start_as_current_span("agent.turn") as t_span:
+            t_span.set_attributes({"agent.turn.index": 1, "agent.state": "EXECUTING"})
+            with tracer.start_as_current_span("gen_ai.chat") as llm_span:
+                # 调用模型后写入核心观测字段
+                llm_span.set_attributes({
+                    "gen_ai.request.model": "qwen3-32b",
+                    "gen_ai.usage.input_tokens": 4200,
+                    "gen_ai.usage.cache_read_tokens": 3500,
+                    "gen_ai.usage.output_tokens": 180,
+                    "llm.ttft_ms": 340,
+                    "gen_ai.response.finish_reason": "tool_calls",
+                })
+            with tracer.start_as_current_span("agent.tool.call") as tool_span:
+                tool_span.set_attributes({
+                    "tool.name": "create_ticket",
+                    "tool.idempotency_key": "create_ticket:a91f3c:8d02e1",
+                    "tool.error_class": "none",  # none | expected | unexpected
+                    "tool.output_bytes": 512,
+                })
+```
+
 ## 二、SLO、成本与缓存监控体系
 
 ### 2.1 四维核心指标矩阵
@@ -65,6 +102,37 @@ flowchart TD
 | **Tool Call 解析失败率突然上升** | 升级模型或推理引擎后 Chat Template / Tool Parser 错配 | 立即运行 [`evals/benchmarks/golden_set.py`](../../evals/benchmarks/golden_set.py) 的 Chat Template 成对隔离诊断（`template_broken` vs `model_weak`） |
 
 ---
+
+### 2.3 核心告警规则示例（PromQL）
+
+```yaml
+groups:
+  - name: agent-production-slo
+    rules:
+      # 1. 基础设施故障率 > 1%（与模型逻辑失败严格隔离）
+      - alert: AgentInfraErrorSpike
+        expr: |
+          sum(rate(agent_requests_total{infra_required="true"}[5m]))
+          / clamp_min(sum(rate(agent_requests_total[5m])), 1) > 0.01
+        for: 5m
+        labels: { severity: critical }
+
+      # 2. 多轮会话 Prompt Cache 命中率跌破 55%
+      - alert: AgentPromptCacheHitDrop
+        expr: |
+          sum(rate(gen_ai_usage_cache_read_tokens_total{turn_index!="1"}[15m]))
+          / clamp_min(sum(rate(gen_ai_usage_input_tokens_total{turn_index!="1"}[15m])), 1) < 0.55
+        for: 10m
+        labels: { severity: warning }
+
+      # 3. 交互式 TTFT P95 超 1.5s（仅在 10m 样本量 >= 200 时触发，防低流量毛刺）
+      - alert: AgentTTFTP95Breach
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(llm_ttft_seconds_bucket{mode="interactive"}[10m]))) > 1.5
+          and sum(increase(llm_ttft_seconds_count{mode="interactive"}[10m])) >= 200
+        for: 10m
+        labels: { severity: warning }
+```
 
 ## 三、多租户限流、预算与阶梯降级
 
