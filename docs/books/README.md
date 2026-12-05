@@ -22,7 +22,6 @@
 ### 2. 《深入理解 AI Agent》(AI Agents in Depth) — 李博杰
 系统阐述 Agent 的本质、心智模型、外围底座（Harness）以及工业级排雷归因。
 
-* **PDF 全本 (中文)**：[`AI-Agents-in-Depth-zh-CN.pdf`](AI-Agents-in-Depth-zh-CN.pdf)
 * **EPUB 电子书 (中文)**：[`AI-Agents-in-Depth-zh-CN.epub`](AI-Agents-in-Depth-zh-CN.epub)
 * **核心速查与排雷指南**：[`AI-Agents-in-Depth-QuickStart.md`](AI-Agents-in-Depth-QuickStart.md)
   * 涵盖核心公式 $\text{Agent} = \text{Model} + \text{Harness}$ 与复合概率法则 $Pass^k = p^k$
@@ -63,6 +62,6 @@
        │           └─► 运行并对照 patterns/langchain/ 与 patterns/autogen/ 代码
        │
        └─► [系统底座进阶]
-             └─► 结合 docs/architecture/ai-agent-harness-architecture.md
-                   └─► 深入 core/ (loop, context, memory, reflection, sandbox) 源码
+            └─► 结合 docs/architecture/ai-agent-harness-architecture.md（速览）与 harness/README.md（01~05 深度专题）
+                  └─► 深入 core/ (Python 基线 + native_cpp C++20) 源码
 ```

@@ -3,7 +3,7 @@
 > **阅读对象**：已经理解大模型基本概念（知道什么是 Token、Prompt、推理、RAG），但**从没亲手微调过模型**的开发者。
 > **硬件环境**：Mac Studio M4 Max（128GB 统一内存），全程基于 Apple 官方 **MLX（`mlx-lm`）**，不折腾 CUDA，也不推复杂数学公式。
 > **目标**：看完这篇文档并跟着敲完两个案例，你会真正掌握**微调的原理直觉、数据构造、超参数怎么调、训练曲线怎么看、效果怎么量化验收，以及怎么合并部署**。
-> **配套代码与一键验收**：本文所有脚本、YAML 配置、自动评测与一键验收脚本已准备好，直接位于 [`experiments/mlx-finetune-lab/`](../experiments/mlx-finetune-lab/README.md)（单元测试见 [`tests/unit/test_mlx_finetune_lab.py`](../tests/unit/test_mlx_finetune_lab.py)）。
+> **配套代码与一键验收**：本文所有脚本、YAML 配置、自动评测与一键验收脚本已准备好，直接位于 [`experiments/mlx-finetune-lab/`](../../experiments/mlx-finetune-lab/README.md)（单元测试见 [`tests/unit/test_mlx_finetune_lab.py`](../../tests/unit/test_mlx_finetune_lab.py)）。
 
 ---
 

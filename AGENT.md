@@ -24,11 +24,17 @@
 
 ```
 agent/
-├── docs/                      # 知识库与规范文档
-│   ├── books/                 # 经典理论与电子书：《深入理解 AI Agent》全本、《智能体设计模式》中英版 (EPUB/PDF)
+├── docs/                      # 知识库总控与规范文档（入口见 docs/README.md）
+│   ├── README.md              # 知识库总索引、高频架构决策速查表与路线图
+│   ├── books/                 # 经典理论与电子书：《深入理解 AI Agent》、《智能体设计模式》、《AI Agent 开发实战》
 │   ├── design_patterns/       # 设计模式白皮书（对应 xindoo/agentic-design-patterns）
-│   ├── architecture/          # Harness 架构白皮书与 C++/Go 工业级框架实战指南
-│   └── multimodal/            # 音视频端侧指南 (AUDIO_VIDEO_MULTIMODAL_HANDBOOK.md)
+│   ├── architecture/          # Harness 速览、协议全景、端侧设计、C++/Go 选型、OMP vs Claude Code、Eval 对比
+│   ├── engineering/           # 生产可观测性与运维、安全威胁模型与权限治理、Serving 选型与约束解码
+│   ├── training/              # 模型微调与后训练手册（MLX 实战指南）
+│   ├── multimodal/            # 音视频端侧手册与 OpenMotion 部署指南
+│   └── delivery/              # 企业级交付与 FDE 方法论（CLAUDE_FDE_GUIDE.md）
+│
+├── harness/                   # 【Harness 专题知识库】01~05 深度架构/实施手册 + examples/ 白盒原型
 │
 ├── core/                      # 【核心底座】Harness 运行时框架（自主可控，零外部大框架强依赖）
 │   ├── context/               # 上下文工程：Prompt Cache 前缀对齐、Token 预算
@@ -36,31 +42,36 @@ agent/
 │   ├── memory/                # 短期工作记忆与长期检索管理
 │   ├── planning/              # DAG 任务分解与动态重规划
 │   ├── reflection/            # 校验器、Self-Correction 与 Critic 反思
-│   └── sandbox/               # 工具执行沙箱与幂等控制器
+│   ├── sandbox/               # 工具执行沙箱与幂等控制器
+│   └── native_cpp/            # 跨端 C++20 核心实现（libagent_harness + C ABI + 测试/基准）
 │
-├── tools/                     # 工具协议与注册网关
-│   ├── builtin/               # 内置核心工具
-│   └── mcp_servers/           # Model Context Protocol (MCP) 服务实现
+├── tools/                     # 工具协议与注册网关（__init__.py 含 ToolRegistry；builtin/ 与 mcp_servers/ 为规划占位）
 │
 ├── patterns/                  # 【模式工程实战】源自 xindoo/agentic-design-patterns 的多框架对照实现
 │   ├── langchain/             # LangChain 实现版本
 │   └── autogen/               # AutoGen 0.4+ 实现版本及 quickstart/
+│
+├── experiments/               # 【书籍配套实验库】10 章 109 个实验、agentbook/、mlx-finetune-lab/ 与 22 个 skills/
+│
 ├── apps/                      # 垂直场景端到端工程落地
 │   ├── cockpit_agent/         # 智能座舱 Agent（MasterAgent + 垂类 Sub-Agents）
-│   ├── coding_agent/          # 代码智能体
-│   └── multimodal_edge/       # 端侧智能巡检
+│   ├── coding_agent/          # [规划占位] 独立代码智能体应用（现有实验见 experiments/chapter5/coding-agent/）
+│   └── multimodal_edge/       # [规划占位] 端侧智能巡检应用（现有实验见 perception/labs/）
 │
 ├── perception/                # 感知与边缘算力层
 │   ├── edge_platforms/        # Mac Studio / Android Pixel 10 / Jetson 硬件规范
 │   └── labs/                  # VLM / Whisper / LoRA 多模态实践套件
 │
-├── evals/                     # 评测与数据飞轮
-│   ├── benchmarks/            # 评测基准用例
-│   ├── metrics/               # 指标计算（Pass^k、首错率）
+├── evals/                     # 评测与数据飞轮（零第三方重依赖）
+│   ├── scaffold.py            # Subject vs Scaffold 双轴版本锁
+│   ├── benchmarks/            # Golden Set 冒烟集与 Chat Template 成对诊断
+│   ├── frameworks/            # Inspect AI 与 Harbor (ATIF-v1.8) 适配器
+│   ├── metrics/               # Pass^k、统计置信区间与尾延迟有效性审计
 │   └── prefix_regression/     # 轨迹前缀回归定位器
 │
-└── tests/                     # 单元测试与集成测试
-    └── unit/                  # 单元测试（保持零第三方依赖高频可运行）
+├── mac_standalone_tts/        # 独立扩展子项目：Apple Silicon (MPS) 离线语音克隆与 TTS
+│
+└── tests/                     # 单元测试与回归测试（unit / experiments / integration）
 ```
 
 ---
@@ -99,8 +110,9 @@ agent/
   - **端侧/车载/机器人 (C++ / Rust)**：以 `llama.cpp`、`MNN-LLM`、`TensorRT-LLM` 为主流底座，强制使用 GBNF 语法树约束输出，杜绝 Python 依赖与 GC 停顿；
   - **云端高并发微服务 (Go)**：以 `cloudwego/eino`、`Genkit (Go)` 为主流调度编排底座，支撑百万并发与全链路 Tracing；
   - **原型与算法基线 (Python)**：本仓库 `core/` 充当跨端状态机与排雷逻辑的 Reference Implementation，保持零第三方依赖以便 1:1 直译或绑定。
-  - 详细框架选型与落地参考：[`docs/architecture/AGENT_FRAMEWORKS_CPP_GO.md`](docs/architecture/AGENT_FRAMEWORKS_CPP_GO.md)；
-  - 终端智能体 (CLI Coding Agent) 对比白皮书：[`docs/architecture/OMP_VS_CLAUDE_CODE_COMPARISON.md`](docs/architecture/OMP_VS_CLAUDE_CODE_COMPARISON.md)（深度解析 OMP 与 Claude Code 在上下文工程、Prewalk 阶梯模型编排与 Harness 控制底座的设计哲学）。
+  - 知识库总索引与架构决策速查：[`docs/README.md`](docs/README.md) · Harness 专题知识库：[`harness/README.md`](harness/README.md)；
+  - 生产运维、安全与推理基线：[`docs/engineering/AGENT_PRODUCTION_OPS.md`](docs/engineering/AGENT_PRODUCTION_OPS.md) · [`docs/engineering/AGENT_SECURITY_THREAT_MODEL.md`](docs/engineering/AGENT_SECURITY_THREAT_MODEL.md) · [`docs/engineering/SERVING_AND_STRUCTURED_OUTPUT.md`](docs/engineering/SERVING_AND_STRUCTURED_OUTPUT.md)；
+  - 协议全景、跨端框架与交付方法论：[`docs/architecture/AGENT_PROTOCOLS_LANDSCAPE.md`](docs/architecture/AGENT_PROTOCOLS_LANDSCAPE.md) · [`docs/architecture/AGENT_FRAMEWORKS_CPP_GO.md`](docs/architecture/AGENT_FRAMEWORKS_CPP_GO.md) · [`core/native_cpp/README.md`](core/native_cpp/README.md) · [`docs/delivery/CLAUDE_FDE_GUIDE.md`](docs/delivery/CLAUDE_FDE_GUIDE.md)。
 
 
 ## 四、 常用开发与测试指令 (uv 管理)
@@ -143,5 +155,5 @@ uv run python patterns/autogen/chap01.py
 - [ ] 涉及循环与工具调用处接入了 `core.loop.CircuitBreaker` 或步数保护。
 - [ ] 关键外部修改工具实现了唯一幂等键或状态核验。
 - [ ] 对应模块在 `tests/unit/` 中编写或补充了单元测试。
-- [ ] 执行 `python3 -m unittest discover tests` 全部通过。
+- [ ] 执行 `uv run python -m unittest discover tests` 全部通过。
 - [ ] 更新了相关的 `README.md` 引用或说明文档。

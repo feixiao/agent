@@ -1,7 +1,7 @@
 # 端侧大模型 Harness 设计：Android / iOS / Mac 开放助手
 
-> **文档定位**：为 Android、iOS、macOS 三端的**开放式个人助手**设计端侧 Harness（模型以外的确定性工程底座）。本文是设计文档，不含实现代码。
-> **前置阅读**：[`ai-agent-harness-architecture.md`](ai-agent-harness-architecture.md)（Harness 通用分层）、[`AGENT.md`](../../AGENT.md)（仓库六大工程准则）。
+> **文档定位**：为 Android、iOS、macOS 三端的**开放式个人助手**设计端侧 Harness（模型以外的确定性工程底座）。本文为架构设计稿；对应的 C++20 核心参考实现、C ABI、单测与基准已落地于 [`core/native_cpp/`](../../core/native_cpp/README.md)。
+> **前置阅读**：[`ai-agent-harness-architecture.md`](ai-agent-harness-architecture.md)（Harness 一页速览）、[`harness/02_edge_vs_cloud_harness.md`](../../harness/02_edge_vs_cloud_harness.md)（端云 Harness 深度对比）、[`AGENT.md`](../../AGENT.md)（仓库六大工程准则）。
 > **资料时间**：2026-11。厂商 API 多处于 preview/beta，落地前需按官方文档复核。标注【推断】的内容未经官方资料或实测验证。
 
 ---
@@ -370,4 +370,4 @@ agent/
 
 ---
 
-*关联文档：[`ai-agent-harness-architecture.md`](ai-agent-harness-architecture.md) · [`AGENT_FRAMEWORKS_CPP_GO.md`](AGENT_FRAMEWORKS_CPP_GO.md) · [`../../perception/edge_platforms/README.md`](../../perception/edge_platforms/README.md) · [`../../apps/cockpit_agent/ReadMe.md`](../../apps/cockpit_agent/ReadMe.md)*
+*关联文档：[`ai-agent-harness-architecture.md`](ai-agent-harness-architecture.md) · [`../../harness/02_edge_vs_cloud_harness.md`](../../harness/02_edge_vs_cloud_harness.md) · [`AGENT_FRAMEWORKS_CPP_GO.md`](AGENT_FRAMEWORKS_CPP_GO.md) · [`../../core/native_cpp/README.md`](../../core/native_cpp/README.md) · [`../../perception/edge_platforms/README.md`](../../perception/edge_platforms/README.md) · [`../../apps/cockpit_agent/ReadMe.md`](../../apps/cockpit_agent/ReadMe.md)*

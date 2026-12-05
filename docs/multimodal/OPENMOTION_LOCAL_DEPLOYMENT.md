@@ -84,7 +84,7 @@ brew install ffmpeg
 
 ## 3. 一键部署与全自动脚本
 
-在当前仓库根目录下提供了全自动部署与服务管理脚本 [deploy_openmotion.sh](file:///Users/fx/wk/github/agent/scripts/deploy_openmotion.sh)。
+在当前仓库 `scripts/` 目录下提供了全自动部署与服务管理脚本 [`scripts/deploy_openmotion.sh`](../../scripts/deploy_openmotion.sh)。
 
 ### 3.1 脚本使用方法
 

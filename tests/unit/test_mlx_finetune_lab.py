@@ -1,4 +1,4 @@
-"""单元测试：验证 docs/LLM_FINETUNING_BEGINNER_GUIDE.md 配套代码的数据生成、YAML 配置与自动评测逻辑。"""
+"""单元测试：验证 docs/training/LLM_FINETUNING_BEGINNER_GUIDE.md 配套代码的数据生成、YAML 配置与自动评测逻辑。"""
 
 from __future__ import annotations
 
