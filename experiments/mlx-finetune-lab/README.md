@@ -1,6 +1,6 @@
 # MLX 微调小白实战配套代码（Mac Studio M4 Max）
 
-本目录是教程 [docs/LLM_FINETUNING_BEGINNER_GUIDE.md](../../docs/LLM_FINETUNING_BEGINNER_GUIDE.md) 的开箱即用配套脚本，所有数据生成、训练配置、自动评测和一键验收脚本均已就绪。
+本目录是教程 [docs/training/LLM_FINETUNING_BEGINNER_GUIDE.md](../../docs/training/LLM_FINETUNING_BEGINNER_GUIDE.md) 的开箱即用配套脚本，所有数据生成、训练配置、自动评测和一键验收脚本均已就绪。
 
 ## 目录内容
 

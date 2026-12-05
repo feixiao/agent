@@ -1,6 +1,7 @@
 # AI Agent Harness 架构通用知识白皮书
 
-> **文档定位**：本文档面向 AI Agent（智能体）系统工程领域，系统性科普 **AI Agent Harness（智能体运行时与控制底座）** 的核心概念、通用架构层次、云端与端侧核心模块及关键技术机制。  
+> **文档定位（一页全景速览）**：本文是 AI Agent Harness 的高层概念与端云双环速览入口，用于 5 分钟建立全局心智模型。  
+> **权威深度专题**：通用 7 大组件、端云对比矩阵、开源项目源码精读、Nous Research Hermes 深度解析与开发者逐模块实施规格，均以顶层 [`harness/`](../../harness/README.md)（`01`–`05`）为准；端侧开放助手设计见 [`ON_DEVICE_HARNESS_DESIGN.md`](ON_DEVICE_HARNESS_DESIGN.md)。  
 > **核心关键词**：`C/C++`、`Rust`、`Python`、`LangGraph`、`Llama-Index`、`后端开发经验`、`系统级提示词设计`、`云侧 Harness`（Agent 编排、系统提示词版本管理、工具 Skill 网关、上下文管理、安全护栏、评测体系、多模型路由、分布式服务、灰度与 A/B 实验）、`端侧 Harness`（本地提示词模板、本地规则、意图短路拦截、本地校验、端云上下文同步、算力与内存约束适配、安全控制）。
 
 ---
