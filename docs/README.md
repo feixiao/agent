@@ -69,7 +69,6 @@
 
 ### 8. 多模态与媒体工程 ([`multimodal/`](multimodal/))
 - [`multimodal/AUDIO_VIDEO_MULTIMODAL_HANDBOOK.md`](multimodal/AUDIO_VIDEO_MULTIMODAL_HANDBOOK.md) — 音视频多模态大模型调用、微调决策与端侧部署手册
-- [`multimodal/OPENMOTION_LOCAL_DEPLOYMENT.md`](multimodal/OPENMOTION_LOCAL_DEPLOYMENT.md) — OpenMotion (Video as Code) 本地源码部署与 MCP 接入指南
 
 ### 9. 企业落地与交付方法论 ([`delivery/`](delivery/))
 - [`delivery/CLAUDE_FDE_GUIDE.md`](delivery/CLAUDE_FDE_GUIDE.md) — Claude FDE (Forward Deployed Engineer) 企业级 AI 落地与试点交付实战指南

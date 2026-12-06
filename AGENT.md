@@ -33,7 +33,7 @@ agent/
 │   ├── training/              # 模型微调与后训练手册（MLX 入门、SFT、DPO、GRPO、评测集与 badcase 归因）
 │   ├── data/                  # 指令数据构造、领域知识注入、长期记忆机制设计
 │   ├── inference/             # 推理优化：本地推理、云端推理架构、时延优化、Token 路由、模型服务化
-│   ├── multimodal/            # 音视频端侧手册与 OpenMotion 部署指南
+│   ├── multimodal/            # 音视频多模态端侧手册
 │   └── delivery/              # 企业级交付与 FDE 方法论（CLAUDE_FDE_GUIDE.md）
 │
 ├── harness/                   # 【Harness 专题知识库】01~05 深度架构/实施手册 + examples/ 白盒原型
