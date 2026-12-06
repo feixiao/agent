@@ -49,12 +49,29 @@
 
 ### 5. 模型微调与后训练 ([`training/`](training/))
 - [`training/LLM_FINETUNING_BEGINNER_GUIDE.md`](training/LLM_FINETUNING_BEGINNER_GUIDE.md) — Mac Studio M4 Max (128GB) MLX 微调入门实战手册（配套可执行实验见 [`experiments/mlx-finetune-lab/`](../experiments/mlx-finetune-lab/README.md)）
+- [`training/00-模型训练与微调.md`](training/00-模型训练与微调.md) — 后训练决策路线图（Prompt / RAG / SFT / DPO / GRPO 边界与超参基线）
+- [`training/01-SFT 有监督微调实战.md`](training/01-SFT%20有监督微调实战.md) — SFT 损失掩码、车控工具调用数据构造、TRL/LLaMA-Factory 与结构化评测
+- [`training/02-DPO 直接偏好优化实战.md`](training/02-DPO%20直接偏好优化实战.md) — DPO 原理、On-Policy 偏好对构造、TRL `DPOConfig` 与似然坍缩排障
+- [`training/03-GRPO Group Relative Policy Optimization.md`](training/03-GRPO%20Group%20Relative%20Policy%20Optimization.md) — GRPO 完整目标、多维可验证奖励防零方差坍缩与 TRL 在线 RL
+- [`training/04-评测集建设与 badcase 归因.md`](training/04-评测集建设与%20badcase%20归因.md) — 四层评测集、`Pass@k` / `Pass^k`、六维归因决策树与回归门禁
 
-### 6. 多模态与媒体工程 ([`multimodal/`](multimodal/))
+### 6. 指令数据与长期记忆 ([`data/`](data/))
+- [`data/01-高质量指令数据构造方法.md`](data/01-高质量指令数据构造方法.md) — 指令数据收集、清洗、合成与校验流程
+- [`data/02-领域知识注入案例.md`](data/02-领域知识注入案例.md) — 领域知识库构建与 RAG 注入实践
+- [`data/03-长期记忆机制设计.md`](data/03-长期记忆机制设计.md) — 长期记忆分层、检索与更新策略
+
+### 7. 推理优化与模型服务化 ([`inference/`](inference/))
+- [`inference/01-本地推理优化.md`](inference/01-本地推理优化.md) — 本地运行时选型（llama.cpp / MLX / LiteRT-LM）、量化、Prefix Cache 与 GBNF
+- [`inference/02-云端推理架构设计.md`](inference/02-云端推理架构设计.md) — AI Gateway、Prefix-Aware 调度、PD 分离演进与高可用治理
+- [`inference/03-时延优化策略.md`](inference/03-时延优化策略.md) — TTFT / TPOT / E2E 拆解、Continuous Batching、Chunked Prefill、投机采样与压测脚本
+- [`inference/04-Token 路由优化.md`](inference/04-Token%20路由优化.md) — 规则快路径、端云约束、语义分类路由与工具调用级联升级
+- [`inference/05-模型服务化案例.md`](inference/05-模型服务化案例.md) — vLLM / SGLang / Triton 生产配置、智能座舱端云服务化案例与 SLO 监控
+
+### 8. 多模态与媒体工程 ([`multimodal/`](multimodal/))
 - [`multimodal/AUDIO_VIDEO_MULTIMODAL_HANDBOOK.md`](multimodal/AUDIO_VIDEO_MULTIMODAL_HANDBOOK.md) — 音视频多模态大模型调用、微调决策与端侧部署手册
 - [`multimodal/OPENMOTION_LOCAL_DEPLOYMENT.md`](multimodal/OPENMOTION_LOCAL_DEPLOYMENT.md) — OpenMotion (Video as Code) 本地源码部署与 MCP 接入指南
 
-### 7. 企业落地与交付方法论 ([`delivery/`](delivery/))
+### 9. 企业落地与交付方法论 ([`delivery/`](delivery/))
 - [`delivery/CLAUDE_FDE_GUIDE.md`](delivery/CLAUDE_FDE_GUIDE.md) — Claude FDE (Forward Deployed Engineer) 企业级 AI 落地与试点交付实战指南
 ---
 
