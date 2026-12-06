@@ -160,7 +160,9 @@ agent/
 │   ├── design_patterns/           # 8 大设计模式原理与架构文档（对应 xindoo/agentic-design-patterns）
 │   ├── architecture/              # Harness 速览、协议全景、端侧设计、C++/Go 选型、OMP vs Claude Code、Eval 对比
 │   ├── engineering/               # 生产可观测性与运维 (Ops)、安全威胁模型与权限治理、Serving 选型与约束解码
-│   ├── training/                  # 模型微调与后训练指南（M4 Max MLX 入门实战手册）
+│   ├── training/                  # 模型微调与后训练指南（M4 Max MLX 入门、SFT、DPO、GRPO、评测集与 badcase 归因）
+│   ├── data/                      # 指令数据构造、领域知识注入、长期记忆机制设计
+│   ├── inference/                 # 推理优化：本地推理、云端推理架构、时延优化、Token 路由、模型服务化
 │   ├── multimodal/                # 音视频多模态端侧手册、OpenMotion (Video as Code) 本地部署指南
 │   └── delivery/                  # 企业级交付与 FDE 实战方法论 (CLAUDE_FDE_GUIDE.md)
 │

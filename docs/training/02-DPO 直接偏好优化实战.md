@@ -1,410 +1,255 @@
 # DPO 直接偏好优化实战
 
-> **学习目标**：掌握直接偏好优化（Direct Preference Optimization，DPO）的核心原理与实战技巧，能够独立构建偏好数据集并完成模型对齐。
+> **学习目标**：理解 DPO（Direct Preference Optimization）的数学推导、隐式奖励机制与常见退化问题，掌握面向安全拒答与工具精准度的偏好对构造，以及基于 TRL 与 LLaMA-Factory 的稳定对齐实战。
+> **关联文档**：[`01-SFT 有监督微调实战.md`](01-SFT%20有监督微调实战.md) · [`03-GRPO Group Relative Policy Optimization.md`](03-GRPO%20Group%20Relative%20Policy%20Optimization.md) · [`04-评测集建设与 badcase 归因.md`](04-评测集建设与%20badcase%20归因.md)
 
 ---
 
 ## 一、DPO 核心原理
 
-### 1.1 什么是 DPO
+### 1.1 为什么 SFT 之后还需要偏好对齐
 
-直接偏好优化（Direct Preference Optimization，DPO）是一种无需强化学习的模型对齐方法，通过直接优化偏好数据来调整模型行为。
+SFT 只教模型“正例应该怎么答”，缺乏显式的**负例惩罚信号**。在车载座舱与 Agent 场景中，SFT 后仍常见三类顽疾：
+- **误触发（False Control）**：用户说“空调好像坏了”或“把温度调到 100 度”，模型依然强行输出车控 JSON；
+- **参数幻觉**：用户未指定分区或档位，模型臆造不存在的枚举值；
+- **风格失控**：输出冗长解释或夹杂 Markdown 代码块围栏，破坏下游 JSON 解析。
 
-**核心思想**：
-- 传统 RLHF：先训练奖励模型，再用 PPO 优化策略
-- DPO：直接使用偏好数据优化策略，无需单独训练奖励模型
+传统 RLHF 需要先训独立奖励模型（Reward Model），再同时加载 Policy / Reference / Reward / Critic 四个模型跑 PPO，显存消耗大、超参敏感。**DPO 利用 Bradley-Terry 偏好模型与带 KL 约束 RL 目标的闭式解析解，将两阶段 RLHF 化简为单个二元交叉熵损失**。
 
-### 1.2 DPO vs RLHF
+### 1.2 DPO 损失函数与梯度直觉
 
-| 维度 | RLHF | DPO |
-|---|---|---|
-| **训练流程** | 奖励模型 + PPO | 直接优化策略 |
-| **计算资源** | 高（需训练奖励模型） | 低（无需奖励模型） |
-| **训练稳定性** | 不稳定（PPO 易崩溃） | 稳定（直接优化） |
-| **实现复杂度** | 高 | 低 |
+给定偏好三元组 $(x, y_w, y_l) \sim \mathcal{D}$（$y_w$ 为 `chosen`，$y_l$ 为 `rejected`）：
 
-### 1.3 DPO 数学原理
-
-**损失函数**：
-
-```
-L_DPO = -log(σ(β * (log π_θ(y_w|x) / π_ref(y_w|x)) - β * (log π_θ(y_l|x) / π_ref(y_l|x))))
-```
+$$\mathcal{L}_{\text{DPO}}(\pi_\theta; \pi_{\text{ref}}) = -\mathbb{E}_{(x, y_w, y_l) \sim \mathcal{D}} \left[ \log \sigma \left( \beta \log \frac{\pi_\theta(y_w \mid x)}{\pi_{\text{ref}}(y_w \mid x)} - \beta \log \frac{\pi_\theta(y_l \mid x)}{\pi_{\text{ref}}(y_l \mid x)} \right) \right]$$
 
 其中：
-- `π_θ`：待优化的策略模型
-- `π_ref`：参考模型（冻结的预训练模型）
-- `y_w`：偏好回答（chosen）
-- `y_l`：非偏好回答（rejected）
-- `β`：温度参数
-- `σ`：sigmoid 函数
+- **$\pi_\theta$**：当前待优化策略模型（**必须从 SFT 后的检查点初始化**）；
+- **$\pi_{\text{ref}}$**：冻结的参考模型（**严格为 SFT 模型，而非原始未微调的预训练基座**），用于通过 KL 锚点防止策略偏离过远；
+- **隐式奖励** $\hat{r}_\theta(x, y) = \beta \log \frac{\pi_\theta(y \mid x)}{\pi_{\text{ref}}(y \mid x)}$；
+- **$\beta$**（典型值 `0.05 ~ 0.2`）：控制偏离参考模型的惩罚强度；$\beta$ 越大越保守，越小越激进。
+
+**梯度物理意义**：对 $\theta$ 求导后，DPO 会**提高 $y_w$ 相对概率、压低 $y_l$ 相对概率**，并且梯度权重 $\sigma(\hat{r}_\theta(x, y_l) - \hat{r}_\theta(x, y_w))$ 会自动放大“当前模型把坏答案打分高于好答案”的困难样本。
+
+### 1.3 DPO 与常见离线对齐变体对比
+
+| 方法 | 核心改进 | 适用场景 |
+| :--- | :--- | :--- |
+| **DPO** | 经典闭式偏好优化 | 通用首选，生态支持最完善 |
+| **DPO + RPO (`rpo_alpha`)** | 在 DPO Loss 上叠加一个小权重 SFT NLL 项（保护 `chosen` 绝对概率） | **推荐实战配置**：缓解 DPO 常见的“好坏答案概率双双下降”问题 |
+| **SimPO** | 去掉 $\pi_{\text{ref}}$，改用长度归一化平均对数概率 + Margin | 显存极度吃紧，或需防止 DPO 偏向生成冗长回复 |
+| **ORPO** | 将 SFT 与 Odds Ratio 偏好惩罚合并为单阶段 | 希望省去独立 SFT 阶段的小规模快速实验 |
+| **KTO** | 只需单条好/坏标签（无需成对 `chosen`/`rejected`） | 线上仅有“点赞/点踩”单边用户反馈日志 |
 
 ---
 
-## 二、数据准备
+## 二、高质量偏好对构造（避免离线分布偏移）
 
-### 2.1 偏好数据格式
+DPO 最大的坑是 **Off-Policy 分布偏移**：如果 `rejected` 全部来自外部完全不同的模型或人工凭空瞎编，而你的 SFT 模型本来就不会犯那种错，DPO 几乎学不到有效边界。
 
-标准 DPO 数据格式：
+**推荐 On-Policy 偏好对构造流程**：
+1. 用**当前 SFT 模型**在真实高频与边界 Prompt 上以 `temperature=0.7~0.9` 采样 $K=4\sim 8$ 条候选；
+2. 用**确定性规则校验器 + 业务安全规则**筛选：一条合法且正确的作为 `chosen`，一条 SFT 真实犯错的（如越界参数、漏字段、误触发车控、多带废话）作为 `rejected`；
+3. 若所有候选都错，则由更强教师模型或人工修正生成 `chosen`，与 SFT 最典型的错误输出配对。
 
-```json
-{
-  "prompt": "用户输入",
-  "chosen": "期望偏好回答",
-  "rejected": "非偏好回答"
-}
-```
-
-**示例**：
-
-```json
-{
-  "prompt": "把空调温度调到 24 度",
-  "chosen": "{\"tool\": \"ac_control\", \"params\": {\"temperature\": 24, \"action\": \"set\"}}",
-  "rejected": "抱歉，我无法控制空调"
-}
-```
-
-### 2.2 偏好数据来源
-
-1. **人工标注**：人工标注偏好回答
-2. **AI 生成**：使用不同模型生成回答，人工选择偏好
-3. **用户反馈**：收集用户反馈，构造偏好数据
-
-### 2.3 数据构造流程
-
-```
-需求分析 ──► 生成候选回答
-              │
-              ▼
-        [ 人工标注偏好 ]
-              │
-              ▼
-        [ 数据清洗 ]
-              │
-              ▼
-        [ 数据划分 ]
-```
-
----
-
-## 三、实战案例：车载语音助手 DPO
-
-### 3.1 场景定义
-
-**目标**：训练模型理解车载语音指令并调用相应工具，优化回答质量。
-
-**工具集**：
-- `ac_control`：空调控制
-- `seat_control`：座椅控制
-- `window_control`：车窗控制
-- `light_control`：氛围灯控制
-- `media_control`：媒体播放控制
-
-### 3.2 数据构造
-
-#### 步骤 1：生成候选回答
+### 2.1 基于当前 SFT 模型采样候选（正确使用 Chat Template 与切片）
 
 ```python
 import json
-import random
+import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
-import torch
 
-# 加载基础模型
-model_name = "Qwen/Qwen2.5-7B"
-tokenizer = AutoTokenizer.from_pretrained(model_name)
-model = AutoModelForCausalLM.from_pretrained(
-    model_name,
-    torch_dtype=torch.bfloat16,
-    device_map="auto"
-)
 
-def generate_candidates(prompt, num_candidates=5):
-    """生成候选回答"""
-    candidates = []
-    
-    for _ in range(num_candidates):
-        inputs = tokenizer(prompt, return_tensors="pt").to(model.device)
-        outputs = model.generate(**inputs, max_length=512, do_sample=True, temperature=0.7)
-        response = tokenizer.decode(outputs[0], skip_special_tokens=True)
-        candidates.append(response)
-    
-    return candidates
+def sample_sft_candidates(
+    sft_model_dir: str,
+    system_prompt: str,
+    prompts: list[str],
+    num_candidates: int = 4,
+    temperature: float = 0.8,
+) -> list[dict[str, object]]:
+    tokenizer = AutoTokenizer.from_pretrained(sft_model_dir)
+    model = AutoModelForCausalLM.from_pretrained(
+        sft_model_dir, torch_dtype=torch.bfloat16, device_map="auto"
+    )
+    model.eval()
 
-# 测试用例
-test_prompts = [
-    "把空调温度调到 24 度",
-    "打开座椅加热",
-    "调高音量",
-    "关闭车窗",
-]
+    results: list[dict[str, object]] = []
+    for user_text in prompts:
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_text},
+        ]
+        prompt_text = tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=True
+        )
+        inputs = tokenizer(prompt_text, return_tensors="pt").to(model.device)
+        input_len = inputs["input_ids"].shape[1]
 
-# 生成候选回答
-for prompt in test_prompts:
-    candidates = generate_candidates(prompt, num_candidates=5)
-    print(f"指令: {prompt}")
-    for i, candidate in enumerate(candidates):
-        print(f"  候选 {i+1}: {candidate}")
-    print("---")
+        with torch.no_grad():
+            outputs = model.generate(
+                **inputs,
+                max_new_tokens=160,
+                do_sample=True,
+                temperature=temperature,
+                top_p=0.95,
+                num_return_sequences=num_candidates,
+                pad_token_id=tokenizer.eos_token_id,
+            )
+
+        candidates = [
+            tokenizer.decode(seq[input_len:], skip_special_tokens=True).strip()
+            for seq in outputs
+        ]
+        results.append({"prompt": messages, "candidates": list(dict.fromkeys(candidates))})
+    return results
 ```
 
-#### 步骤 2：人工标注偏好
+### 2.2 典型座舱 DPO 偏好对示例（Conversational 格式）
 
-```python
-import json
-
-def create_preference_data(prompts, candidates, preferences):
-    """构造偏好数据"""
-    data = []
-    
-    for prompt, candidate_list, pref_list in zip(prompts, candidates, preferences):
-        for pref in pref_list:
-            chosen = candidate_list[pref["chosen"]]
-            rejected = candidate_list[pref["rejected"]]
-            
-            data.append({
-                "prompt": prompt,
-                "chosen": chosen,
-                "rejected": rejected
-            })
-    
-    return data
-
-# 示例偏好数据
-prompts = [
-    "把空调温度调到 24 度",
-    "打开座椅加热",
-]
-
-candidates = [
-    [
-        "{\"tool\": \"ac_control\", \"params\": {\"temperature\": 24, \"action\": \"set\"}}",
-        "抱歉，我无法控制空调"
-    ],
-    [
-        "{\"tool\": \"seat_control\", \"params\": {\"position\": \"driver\", \"action\": \"adjust\"}}",
-        "抱歉，我无法控制座椅"
-    ]
-]
-
-preferences = [
-    [{"chosen": 0, "rejected": 1}],
-    [{"chosen": 0, "rejected": 1}]
-]
-
-preference_data = create_preference_data(prompts, candidates, preferences)
-
-# 保存数据
-with open("preference_data.json", "w", encoding="utf-8") as f:
-    json.dump(preference_data, f, ensure_ascii=False, indent=2)
-```
-
-### 3.3 模型训练
-
-#### 使用 TRL 训练
-
-```python
-from transformers import AutoModelForCausalLM, AutoTokenizer, TrainingArguments
-from peft import LoraConfig
-from trl import DPOTrainer
-import torch
-
-# 加载模型
-model_name = "Qwen/Qwen2.5-7B"
-tokenizer = AutoTokenizer.from_pretrained(model_name)
-model = AutoModelForCausalLM.from_pretrained(
-    model_name,
-    torch_dtype=torch.bfloat16,
-    device_map="auto"
-)
-
-# 配置 LoRA
-peft_config = LoraConfig(
-    r=8,
-    lora_alpha=16,
-    target_modules=["q_proj", "v_proj"],
-    lora_dropout=0.1,
-    bias="none",
-    task_type="CAUSAL_LM"
-)
-
-# 配置训练参数
-training_args = TrainingArguments(
-    output_dir="./output",
-    num_train_epochs=1,
-    per_device_train_batch_size=4,
-    gradient_accumulation_steps=8,
-    learning_rate=1e-5,
-    bf16=True,
-    logging_steps=10,
-    save_steps=500,
-)
-
-# 开始训练
-trainer = DPOTrainer(
-    model=model,
-    args=training_args,
-    train_dataset=train_dataset,
-    peft_config=peft_config,
-    beta=0.1,  # DPO 温度参数
-)
-
-trainer.train()
-```
-
-#### 使用 LLaMA-Factory 训练
-
-```bash
-# 1. 克隆 LLaMA-Factory
-git clone https://github.com/hiyouga/LLaMA-Factory.git
-cd LLaMA-Factory
-
-# 2. 安装依赖
-pip install -e .
-
-# 3. 准备配置文件
-cat > dpo_config.yaml << 'EOF'
-model_name_or_path: Qwen/Qwen2.5-7B
-stage: dpo
-do_train: true
-finetuning_type: lora
-lora_rank: 8
-lora_target: all
-
-dataset: my_preference_data
-dataset_dir: ./data
-template: qwen
-cutoff_len: 2048
-overwrite_cache: true
-preprocessing_num_workers: 16
-
-output_dir: ./output/qwen2.5-7b-dpo
-logging_steps: 10
-save_steps: 500
-plot_loss: true
-overwrite_output_dir: true
-
-per_device_train_batch_size: 4
-gradient_accumulation_steps: 8
-learning_rate: 1.0e-5
-num_train_epochs: 1.0
-lr_scheduler_type: cosine
-warmup_ratio: 0.1
-bf16: true
-EOF
-
-# 4. 转换数据格式
-python scripts/convert_dataset.py \
-  --file ./data/my_preference_data.json \
-  --template qwen
-
-# 5. 开始训练
-llamafactory-cli train dpo_config.yaml
-```
-
-### 3.4 模型评测
-
-#### 评测指标
-
-1. **胜率**：模型偏好回答的胜率
-2. **人工评估**：人工评估回答质量
-3. **一致性**：模型行为的一致性
-
-#### 评测代码
-
-```python
-from transformers import AutoModelForCausalLM, AutoTokenizer
-import torch
-
-# 加载模型
-model = AutoModelForCausalLM.from_pretrained(
-    "./output/qwen2.5-7b-dpo",
-    torch_dtype=torch.bfloat16,
-    device_map="auto"
-)
-tokenizer = AutoTokenizer.from_pretrained("./output/qwen2.5-7b-dpo")
-
-# 测试用例
-test_cases = [
-    "把空调温度调到 24 度",
-    "打开座椅加热",
-    "调高音量",
-    "关闭车窗",
-]
-
-# 生成回答
-for case in test_cases:
-    inputs = tokenizer(case, return_tensors="pt").to(model.device)
-    outputs = model.generate(**inputs, max_length=512)
-    response = tokenizer.decode(outputs[0], skip_special_tokens=True)
-    print(f"指令: {case}")
-    print(f"回答: {response}")
-    print("---")
-```
-
----
-
-## 四、评测与回流
-
-### 4.1 评测集建设
-
-#### 评测集构成
-
-1. **基础能力评测**：通用指令遵循能力
-2. **领域能力评测**：车载语音助手场景
-3. **边界能力评测**：异常输入、模糊指令
-
-#### 评测集格式
+使用对话消息列表格式，确保训练与推理完全共享相同的 Chat Template：
 
 ```json
 {
-  "eval_samples": [
-    {
-      "prompt": "把空调温度调到 24 度",
-      "preferred_answer": "{\"tool\": \"ac_control\", \"params\": {\"temperature\": 24}}",
-      "rejected_answer": "抱歉，我无法控制空调",
-      "category": "basic"
-    }
+  "prompt": [
+    {"role": "system", "content": "你是车载智能座舱助手，仅输出合法 JSON。"},
+    {"role": "user", "content": "把空调温度调到 100 度"}
+  ],
+  "chosen": [
+    {"role": "assistant", "content": "{\"tool\": \"none\", \"reply\": \"空调温度仅支持 16 到 30 度，无法设置为 100 度。\"}"}
+  ],
+  "rejected": [
+    {"role": "assistant", "content": "{\"tool\": \"ac_control\", \"params\": {\"action\": \"set\", \"temperature\": 100}}"}
   ]
 }
 ```
 
-### 4.2 badcase 归因与回流
+---
 
-#### badcase 分类
+## 三、标准化 DPO 训练实现
 
-1. **数据问题**：偏好数据缺失或质量差
-2. **模型问题**：模型能力不足
-3. **推理问题**：推理参数设置不当
+### 3.1 方案 A：TRL（`DPOConfig` + `DPOTrainer` + PEFT 隐式参考模型）
 
-#### 回流流程
+> **关键细节**：
+> 1. 现代 `trl` 中，`beta`、`loss_type`、`rpo_alpha`、`max_length` 均在 **`DPOConfig`** 中配置，而非传给 `DPOTrainer` 构造函数；
+> 2. 传入 `peft_config` 且设 `ref_model=None` 时，`DPOTrainer` 会在前向参考模型时临时禁用 LoRA Adapter，**节省整整一份 7B 参考模型显存**！
 
+```python
+import torch
+from datasets import load_dataset
+from peft import LoraConfig
+from transformers import AutoModelForCausalLM, AutoTokenizer
+from trl import DPOConfig, DPOTrainer
+
+# 必须从已完成 SFT 并合并权重后的模型出发
+SFT_MODEL_DIR = "./output/qwen2.5-7b-cockpit-sft-merged"
+
+tokenizer = AutoTokenizer.from_pretrained(SFT_MODEL_DIR)
+if tokenizer.pad_token is None:
+    tokenizer.pad_token = tokenizer.eos_token
+
+model = AutoModelForCausalLM.from_pretrained(
+    SFT_MODEL_DIR,
+    torch_dtype=torch.bfloat16,
+    device_map="auto",
+)
+
+peft_config = LoraConfig(
+    r=16,
+    lora_alpha=32,
+    lora_dropout=0.05,
+    target_modules="all-linear",
+    bias="none",
+    task_type="CAUSAL_LM",
+)
+
+dataset = load_dataset(
+    "json",
+    data_files={"train": "data/cockpit_dpo_train.jsonl", "eval": "data/cockpit_dpo_val.jsonl"},
+)
+
+training_args = DPOConfig(
+    output_dir="./output/qwen2.5-7b-cockpit-dpo",
+    beta=0.1,
+    loss_type="sigmoid",
+    rpo_alpha=0.2,                  # 叠加 0.2 权重 NLL 项，防止 chosen 概率同步下滑
+    num_train_epochs=1,
+    per_device_train_batch_size=2,
+    gradient_accumulation_steps=16, # 有效全局 Batch = 32
+    learning_rate=2e-5,             # DPO 学习率通常为 SFT 的 1/5 ~ 1/10
+    lr_scheduler_type="cosine",
+    warmup_ratio=0.1,
+    max_length=2048,
+    max_prompt_length=1536,
+    bf16=True,
+    eval_strategy="steps",
+    eval_steps=50,
+    save_steps=50,
+    logging_steps=10,
+)
+
+trainer = DPOTrainer(
+    model=model,
+    ref_model=None,                 # 配合 peft_config 自动关闭 adapter 作为隐式 π_ref
+    args=training_args,
+    train_dataset=dataset["train"],
+    eval_dataset=dataset["eval"],
+    processing_class=tokenizer,
+    peft_config=peft_config,
+)
+
+trainer.train()
+trainer.save_model("./output/qwen2.5-7b-cockpit-dpo/final")
 ```
-发现 badcase ──► 归因分析
-                  │
-                  ▼
-            [ 数据问题 ] ──► 补充偏好数据
-                              │
-                              ▼
-                        [ 重新训练 ]
-                              │
-                              ▼
-                        [ 评测验证 ]
+
+### 3.2 方案 B：LLaMA-Factory 配置
+
+```yaml
+# configs/qwen25_7b_cockpit_dpo.yaml
+model_name_or_path: ./output/qwen2.5-7b-cockpit-sft-merged
+stage: dpo
+do_train: true
+finetuning_type: lora
+lora_rank: 16
+lora_alpha: 32
+lora_target: all
+pref_beta: 0.1
+pref_loss: sigmoid
+pref_ftx: 0.2        # 等价于 RPO 的 SFT 正则权重
+
+dataset: cockpit_dpo # 需先在 data/dataset_info.json 中声明 ranking: true
+dataset_dir: ./data
+template: qwen
+cutoff_len: 2048
+
+output_dir: ./output/qwen2.5-7b-cockpit-dpo
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 16
+learning_rate: 2.0e-5
+num_train_epochs: 1.0
+lr_scheduler_type: cosine
+warmup_ratio: 0.1
+bf16: true
+logging_steps: 10
+save_steps: 50
 ```
 
 ---
 
-## 五、总结
+## 四、训练过程诊断与避坑指南
 
-### 5.1 核心要点
+DPO 训练不能只看 `loss` 下降，必须同时盯着以下 4 条日志曲线：
 
-1. **偏好数据质量优先**：高质量偏好数据比大量数据更重要
-2. **工具契约明确**：定义清楚工具的输入输出格式
-3. **评测闭环**：建立完整的评测与回流机制
+| 监控指标 | 健康趋势 | 异常信号与处理方式 |
+| :--- | :--- | :--- |
+| **`rewards/accuracies`** | 稳步升至 `0.75 ~ 0.90` | 迅速飙到 `1.0` 说明过拟合或数据区分太浅（应早停或降 LR） |
+| **`rewards/margins`** | 持续为正且平滑扩大 | 剧烈震荡或负值 → 检查 `chosen`/`rejected` 是否标反或学习率过高 |
+| **`rewards/chosen` 与 `logps/chosen`** | 保持平稳或微升 | **似然坍缩（Likelihood Displacement）**：`chosen` 和 `rejected` 概率一起下跌，只是 `rejected` 跌更快，导致生成乱码 → 调大 `rpo_alpha`（`0.2~0.5`）或提高 `beta` |
+| **验证集业务指标（误控率 / JSON 合法率）** | 误控率下降、任务成功率持平或提升 | 出现“过度拒答”（正常车控也回 `none`）→ 降低安全负例占比，补充正常车控 `chosen` 样本 |
 
-### 5.2 下一步
+---
 
-1. 扩展更多工具集
-2. 优化偏好数据构造方法
-3. 建立持续评测机制
+## 五、核心要点总结
+
+1. **DPO 必须接在 SFT 之后**，且 $\pi_{\text{ref}}$ 是冻结的 SFT 模型；用 LoRA 时设 `ref_model=None` 可免去双份模型显存。
+2. **优先构造 On-Policy 偏好对**：用当前 SFT 模型采样出真实错误与正确样本配对，对齐效率远高于拿外部模型凑数据。
+3. **默认开启 SFT 正则（`rpo_alpha` / `pref_ftx`）并盯住 `logps/chosen`**，严防好坏样本概率双双坍缩。
+4. **DPO 适合成对静态偏好，不擅长多步探索**：若任务存在可编程自动打分器（如工具执行结果验证、单测通过率），进阶选择 [`03-GRPO Group Relative Policy Optimization.md`](03-GRPO%20Group%20Relative%20Policy%20Optimization.md)。
