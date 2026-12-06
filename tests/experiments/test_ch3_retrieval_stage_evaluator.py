@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 # Make chapter3/retrieval-pipeline importable.
-ch3_dir = Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter3" / "retrieval-pipeline"
+ch3_dir = Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter3" / "retrieval-pipeline"
 if str(ch3_dir) not in sys.path:
     sys.path.insert(0, str(ch3_dir))
 

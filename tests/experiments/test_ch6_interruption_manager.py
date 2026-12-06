@@ -12,7 +12,7 @@ import numpy as np
 # Dynamic import for hypenated module path
 _module_path = (
     Path(__file__).resolve().parent.parent.parent / "experiments"
-    / "chapter6"
+    / "ai-agents-in-depth" / "chapter6"
     / "streaming-speech"
     / "interruption_manager.py"
 )

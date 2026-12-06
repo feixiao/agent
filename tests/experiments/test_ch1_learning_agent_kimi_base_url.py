@@ -22,7 +22,7 @@ pytest.importorskip("openai")
 # chapter1/learning-from-experience is an experiment directory, not an
 # installed package, so it has to be importable by path.
 CH1_DIR = (
-    Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter1" / "learning-from-experience"
+    Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter1" / "learning-from-experience"
 ).resolve()
 if str(CH1_DIR) not in sys.path:
     sys.path.insert(0, str(CH1_DIR))

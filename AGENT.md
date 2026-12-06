@@ -53,11 +53,11 @@ agent/
 │   ├── langchain/             # LangChain 实现版本
 │   └── autogen/               # AutoGen 0.4+ 实现版本及 quickstart/
 │
-├── experiments/               # 【书籍配套实验库】10 章 109 个实验、agentbook/、mlx-finetune-lab/ 与 22 个 skills/
+├── experiments/               # 【书籍配套实验库】ai-agents-in-depth/（10 章 109 个实验 + agentbook/ + 22 个 skills/）、mlx-finetune-lab/ 与 cs2680-mads/
 │
 ├── apps/                      # 垂直场景端到端工程落地
 │   ├── cockpit_agent/         # 智能座舱 Agent（MasterAgent + 垂类 Sub-Agents）
-│   ├── coding_agent/          # [规划占位] 独立代码智能体应用（现有实验见 experiments/chapter5/coding-agent/）
+│   ├── coding_agent/          # [规划占位] 独立代码智能体应用（现有实验见 experiments/ai-agents-in-depth/chapter5/coding-agent/）
 │   └── multimodal_edge/       # [规划占位] 端侧智能巡检应用（现有实验见 perception/labs/）
 │
 ├── perception/                # 感知与边缘算力层

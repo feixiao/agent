@@ -7,7 +7,7 @@ import math
 import pytest
 
 # Ensure chapter9/hermes-self-evolution is in sys.path
-ch9_dir = Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter9" / "hermes-self-evolution"
+ch9_dir = Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter9" / "hermes-self-evolution"
 if str(ch9_dir) not in sys.path:
     sys.path.insert(0, str(ch9_dir))
 

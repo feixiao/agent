@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 HERE = Path(__file__).resolve().parent.parent.parent / "experiments"
-COT_DIR = HERE / "chapter8" / "cot-distillation"
+COT_DIR = HERE / "ai-agents-in-depth" / "chapter8" / "cot-distillation"
 if str(COT_DIR) not in sys.path:
     sys.path.insert(0, str(COT_DIR))
 

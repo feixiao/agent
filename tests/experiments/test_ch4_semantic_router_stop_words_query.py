@@ -6,7 +6,7 @@ pytest.importorskip("numpy")
 pytest.importorskip("sklearn")
 
 # Add active-tool-selection to sys.path
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter4" / "active-tool-selection"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter4" / "active-tool-selection"))
 
 from semantic_router import SemanticRouter
 from tool_knowledge_base import ServerDefinition, ToolDefinition

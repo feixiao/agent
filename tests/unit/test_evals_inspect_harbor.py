@@ -216,7 +216,7 @@ class TestHarborFramework(unittest.TestCase):
         task_dir = (
             Path(__file__).resolve().parents[2]
             / "experiments"
-            / "chapter7"
+            / "ai-agents-in-depth" / "chapter7"
             / "harbor-eval"
             / "sample_task"
         )
@@ -262,7 +262,7 @@ class TestHarborFramework(unittest.TestCase):
 class TestChapter7InspectAndHarborDemos(unittest.TestCase):
     def test_inspect_demo_mock_scenarios(self) -> None:
         mod = _load_module(
-            "experiments/chapter7/inspect-ai-eval/run_inspect_eval_demo.py",
+            "experiments/ai-agents-in-depth/chapter7/inspect-ai-eval/run_inspect_eval_demo.py",
             "run_inspect_eval_demo",
         )
         healthy = mod.run_demo(model="mock-gpt", mock=True, scenario="healthy_recovery")
@@ -278,7 +278,7 @@ class TestChapter7InspectAndHarborDemos(unittest.TestCase):
 
     def test_harbor_demo_mock(self) -> None:
         mod = _load_module(
-            "experiments/chapter7/harbor-eval/run_harbor_eval_demo.py",
+            "experiments/ai-agents-in-depth/chapter7/harbor-eval/run_harbor_eval_demo.py",
             "run_harbor_eval_demo",
         )
         report = mod.run_demo()

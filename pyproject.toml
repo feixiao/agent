@@ -267,6 +267,6 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 
 [tool.setuptools.packages.find]
-where = [".", "experiments"]
+where = [".", "experiments/ai-agents-in-depth"]
 include = ["core*", "tools*", "patterns*", "perception*", "apps*", "evals*", "agentbook*"]
 exclude = ["tests*", "docs*"]

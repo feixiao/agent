@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 import pytest
 
-ch10_werewolf = Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter10" / "voice-werewolf"
+ch10_werewolf = Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter10" / "voice-werewolf"
 if str(ch10_werewolf) not in sys.path:
     sys.path.insert(0, str(ch10_werewolf))
 

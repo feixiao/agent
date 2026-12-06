@@ -5,7 +5,7 @@ import sys
 import warnings
 
 # Ensure chapter8/MultilingualReasoning is in sys.path
-ch8_dir = Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter8" / "MultilingualReasoning"
+ch8_dir = Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter8" / "MultilingualReasoning"
 if str(ch8_dir) not in sys.path:
     sys.path.insert(0, str(ch8_dir))
 

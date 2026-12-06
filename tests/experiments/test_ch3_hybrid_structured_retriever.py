@@ -12,7 +12,7 @@ import numpy as np
 # Dynamic import for hyphenated module path
 _module_path = (
     Path(__file__).resolve().parent.parent.parent / "experiments"
-    / "chapter3"
+    / "ai-agents-in-depth" / "chapter3"
     / "structured-index"
     / "hybrid_retriever.py"
 )

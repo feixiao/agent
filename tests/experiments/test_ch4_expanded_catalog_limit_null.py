@@ -1,6 +1,6 @@
 import sys, os
 
-sys.path.insert(0, os.path.abspath("experiments/chapter4/perception-tools/src"))
+sys.path.insert(0, os.path.abspath("experiments/ai-agents-in-depth/chapter4/perception-tools/src"))
 from expanded_catalog import _limit
 
 

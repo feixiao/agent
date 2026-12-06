@@ -14,7 +14,7 @@ sys.path.insert(
     0,
     str(
         Path(__file__).resolve().parent.parent.parent / "experiments"
-        / "chapter4"
+        / "ai-agents-in-depth" / "chapter4"
         / "collaboration-tools"
         / "src"
     ),

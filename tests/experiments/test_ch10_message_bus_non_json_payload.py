@@ -1,7 +1,7 @@
 import sys
 import os
 
-sys.path.insert(0, os.path.abspath("experiments/chapter10/parallel-web-research"))
+sys.path.insert(0, os.path.abspath("experiments/ai-agents-in-depth/chapter10/parallel-web-research"))
 
 from message_bus import Envelope, MessageBus
 

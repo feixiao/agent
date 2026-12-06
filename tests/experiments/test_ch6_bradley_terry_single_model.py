@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent.parent.parent / "experiments"
-ELO_DIR = HERE / "chapter7" / "elo-leaderboard"
+ELO_DIR = HERE / "ai-agents-in-depth" / "chapter7" / "elo-leaderboard"
 if str(ELO_DIR) not in sys.path:
     sys.path.insert(0, str(ELO_DIR))
 

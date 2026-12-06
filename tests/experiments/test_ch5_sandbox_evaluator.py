@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 # Make chapter5/coding-agent importable.
-ch5_dir = Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter5" / "coding-agent"
+ch5_dir = Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter5" / "coding-agent"
 if str(ch5_dir) not in sys.path:
     sys.path.insert(0, str(ch5_dir))
 

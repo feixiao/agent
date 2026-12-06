@@ -7,7 +7,7 @@ import pytest
 pytest.importorskip("openai")
 pytest.importorskip("numpy")
 # Add chapter1/learning-from-experience to sys.path
-ch1_dir = (Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter1" / "learning-from-experience").resolve()
+ch1_dir = (Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter1" / "learning-from-experience").resolve()
 if str(ch1_dir) not in sys.path:
     sys.path.insert(0, str(ch1_dir))
 

@@ -2,7 +2,7 @@ import pytest
 import sys
 from pathlib import Path
 
-ch3_retrieval = Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter3" / "retrieval-pipeline"
+ch3_retrieval = Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter3" / "retrieval-pipeline"
 if str(ch3_retrieval) not in sys.path:
     sys.path.insert(0, str(ch3_retrieval))
 

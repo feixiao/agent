@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 import pytest
 
-ch10_mrt = Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter10" / "multi-role-transfer"
+ch10_mrt = Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter10" / "multi-role-transfer"
 if str(ch10_mrt) not in sys.path:
     sys.path.insert(0, str(ch10_mrt))
 

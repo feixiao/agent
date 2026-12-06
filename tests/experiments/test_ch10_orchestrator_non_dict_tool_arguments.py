@@ -1,7 +1,7 @@
 import sys, os
 from unittest.mock import MagicMock
 
-sys.path.insert(0, os.path.abspath("experiments/chapter10/multi-role-transfer"))
+sys.path.insert(0, os.path.abspath("experiments/ai-agents-in-depth/chapter10/multi-role-transfer"))
 from orchestrator import MultiRoleOrchestrator
 
 

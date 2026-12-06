@@ -5,7 +5,7 @@ import pytest
 pytest.importorskip("openai")
 pytest.importorskip("numpy")
 
-ch3_dir = Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter3" / "agentic-rag-for-user-memory"
+ch3_dir = Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter3" / "agentic-rag-for-user-memory"
 
 # "tools" and "config" are names many chapters define. Importing them under the
 # bare name leaves entries in sys.modules that later tests then pick up instead

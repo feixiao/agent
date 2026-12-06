@@ -41,7 +41,7 @@ def _load_smoke_module():
     script_path = (
         Path(__file__).resolve().parents[2]
         / "experiments"
-        / "chapter7"
+        / "ai-agents-in-depth" / "chapter7"
         / "gbench-eval"
         / "run_gbench_local_smoke.py"
     )

@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 
 # Add module directory to path for imports
-ch2_dir = Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter2" / "context-compression"
+ch2_dir = Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter2" / "context-compression"
 if str(ch2_dir) not in sys.path:
     sys.path.insert(0, str(ch2_dir))
 

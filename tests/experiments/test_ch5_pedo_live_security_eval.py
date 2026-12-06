@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 
 # Ensure chapter5/permission-embedded-data-objects is in sys.path
-ch5_dir = Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter5" / "permission-embedded-data-objects"
+ch5_dir = Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter5" / "permission-embedded-data-objects"
 if str(ch5_dir) not in sys.path:
     sys.path.insert(0, str(ch5_dir))
 

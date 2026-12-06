@@ -20,7 +20,7 @@ AI Agent 评估工具并非相互替代的平替品，而是各自锚定不同�
 
 ## 二、 核心三剑客深度对比：`gbench` × `Inspect AI` × `Harbor`
 
-本仓库 [`evals/`](../../evals/README.md) 与 [`experiments/chapter7/`](../../experiments/chapter7/README.md) 重点整合了上述生态中最具工程代表性的三个开源底座：**`gbench`**（7-15）、**`Inspect AI`**（7-16）与 **`Harbor`**（7-17）。三者的底层设计哲学差异如下：
+本仓库 [`evals/`](../../evals/README.md) 与 [`experiments/ai-agents-in-depth/chapter7/`](../../experiments/ai-agents-in-depth/chapter7/README.md) 重点整合了上述生态中最具工程代表性的三个开源底座：**`gbench`**（7-15）、**`Inspect AI`**（7-16）与 **`Harbor`**（7-17）。三者的底层设计哲学差异如下：
 
 ### 1. 工程能力矩阵对照
 
@@ -94,8 +94,8 @@ flowchart TD
 
 | 环节 | 原型/开源工具 | 本仓库零依赖映射模块 | 第 7 章实战入口 |
 | :--- | :--- | :--- | :--- |
-| **A. 服务与模板体检** | `google-deepmind/gbench` | [`evals/scaffold.py`](../../evals/scaffold.py)、[`evals/benchmarks/golden_set.py`](../../evals/benchmarks/golden_set.py)、[`evals/metrics/`](../../evals/metrics/reliability.py) | [7-15 `gbench-eval`](../../experiments/chapter7/gbench-eval/README.md)（架构深解见 [`GBENCH_EVALUATION_DEEP_DIVE.md`](GBENCH_EVALUATION_DEEP_DIVE.md)） |
-| **B. 可编程沙盒评估** | `UKGovernmentBEIS/inspect_ai` | [`evals/frameworks/inspect_ai.py`](../../evals/frameworks/inspect_ai.py) | [7-16 `inspect-ai-eval`](../../experiments/chapter7/inspect-ai-eval/README.md) |
-| **C. 容器化端到端与 ATIF** | `laude-institute/harbor` | [`evals/frameworks/harbor.py`](../../evals/frameworks/harbor.py) | [7-17 `harbor-eval`](../../experiments/chapter7/harbor-eval/README.md)（含标准 `sample_task/`） |
+| **A. 服务与模板体检** | `google-deepmind/gbench` | [`evals/scaffold.py`](../../evals/scaffold.py)、[`evals/benchmarks/golden_set.py`](../../evals/benchmarks/golden_set.py)、[`evals/metrics/`](../../evals/metrics/reliability.py) | [7-15 `gbench-eval`](../../experiments/ai-agents-in-depth/chapter7/gbench-eval/README.md)（架构深解见 [`GBENCH_EVALUATION_DEEP_DIVE.md`](GBENCH_EVALUATION_DEEP_DIVE.md)） |
+| **B. 可编程沙盒评估** | `UKGovernmentBEIS/inspect_ai` | [`evals/frameworks/inspect_ai.py`](../../evals/frameworks/inspect_ai.py) | [7-16 `inspect-ai-eval`](../../experiments/ai-agents-in-depth/chapter7/inspect-ai-eval/README.md) |
+| **C. 容器化端到端与 ATIF** | `laude-institute/harbor` | [`evals/frameworks/harbor.py`](../../evals/frameworks/harbor.py) | [7-17 `harbor-eval`](../../experiments/ai-agents-in-depth/chapter7/harbor-eval/README.md)（含标准 `sample_task/`） |
 | **D. 轨迹首错回归定位** | 跨框架统一闭环 | [`evals/prefix_regression/locator.py`](../../evals/prefix_regression/locator.py) | 通过 `eval_log_to_trajectory_steps` 与 `atif_to_trajectory_steps` 统一接入 |
 | **E. 自动化单元测试守卫** | `unittest`（零外部重依赖） | [`tests/unit/test_evals_gbench.py`](../../tests/unit/test_evals_gbench.py)、[`tests/unit/test_evals_inspect_harbor.py`](../../tests/unit/test_evals_inspect_harbor.py) | `uv run python -m unittest discover -s tests/unit -v` |

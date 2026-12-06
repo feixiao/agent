@@ -7,7 +7,7 @@ import sys
 import pytest
 
 # Ensure chapter4/collaboration-tools/src is in sys.path
-ch4_src = (Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter4" / "collaboration-tools" / "src").resolve()
+ch4_src = (Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter4" / "collaboration-tools" / "src").resolve()
 if str(ch4_src) not in sys.path:
     sys.path.insert(0, str(ch4_src))
 

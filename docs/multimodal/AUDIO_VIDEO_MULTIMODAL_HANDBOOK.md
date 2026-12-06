@@ -190,7 +190,7 @@ def transcribe_audio_whisper(audio_path: str) -> str:
 
 除了常规的“录音 ➔ 转写 ➔ 大模型推理 ➔ 语音合成”分段轮流交互外，针对需要即时打断、实时听说的全双工拟人场景，推荐采用 **LiveKit WebRTC 架构**：
 * **延迟突破**：传统串行模式端到端耗时通常在 1.5s ~ 3.0s；采用 WebRTC 流式 Silero VAD + 逐 Token 流式 TTS，交互延迟可压进 **< 500ms**；
-* **工程实现**：可参考本仓库实时语音流水线实验 [`experiments/chapter6/live-audio/`](../../experiments/chapter6/live-audio/README.md) 与 [`experiments/chapter6/end-to-end-speech/`](../../experiments/chapter6/end-to-end-speech/README.md)（原外部 LiveKit WebRTC 示例目录未随本仓库打包）。
+* **工程实现**：可参考本仓库实时语音流水线实验 [`experiments/ai-agents-in-depth/chapter6/live-audio/`](../../experiments/ai-agents-in-depth/chapter6/live-audio/README.md) 与 [`experiments/ai-agents-in-depth/chapter6/end-to-end-speech/`](../../experiments/ai-agents-in-depth/chapter6/end-to-end-speech/README.md)（原外部 LiveKit WebRTC 示例目录未随本仓库打包）。
 
 ### 2.4 Mac Studio 上的高效微调 (MLX LoRA / QLoRA)
 

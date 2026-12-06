@@ -2,7 +2,7 @@ import pytest
 import sys
 from pathlib import Path
 
-ch10_dir = Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter10" / "autonomous-phone-registration"
+ch10_dir = Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter10" / "autonomous-phone-registration"
 if str(ch10_dir) not in sys.path:
     sys.path.insert(0, str(ch10_dir))
 

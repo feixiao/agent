@@ -4,7 +4,7 @@ import importlib
 import sys
 from pathlib import Path
 
-ch6_streaming = Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter6" / "streaming-speech"
+ch6_streaming = Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter6" / "streaming-speech"
 if str(ch6_streaming) not in sys.path:
     sys.path.insert(0, str(ch6_streaming))
 

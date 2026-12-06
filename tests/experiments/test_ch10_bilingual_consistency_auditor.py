@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 # Ensure chapter10/book-translation is in sys.path
-ch10_dir = (Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter10" / "book-translation").resolve()
+ch10_dir = (Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter10" / "book-translation").resolve()
 if str(ch10_dir) not in sys.path:
     sys.path.insert(0, str(ch10_dir))
 

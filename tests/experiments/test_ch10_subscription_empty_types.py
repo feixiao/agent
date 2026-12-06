@@ -3,7 +3,7 @@ import pytest
 import sys
 from pathlib import Path
 
-ch10_pwr = Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter10" / "parallel-web-research"
+ch10_pwr = Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter10" / "parallel-web-research"
 if str(ch10_pwr) not in sys.path:
     sys.path.insert(0, str(ch10_pwr))
 

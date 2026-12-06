@@ -1,7 +1,7 @@
 # Agent 生态协议全景与边界指南
 
 > **文档定位**：一张图厘清现代 AI Agent 五层协议栈的**职责边界、线协议差异与组合选型**，避免把 MCP、ACP、A2A、Skills 与底层模型 API 混为一谈。  
-> **边界与前置阅读**：MCP 本地部署实操见 [`experiments/chapter4/DOCKER_DEPLOYMENT.md`](../../experiments/chapter4/DOCKER_DEPLOYMENT.md)；MCP vs Skill Hub 选型细则见 [`mcp-skill-hub`](../../experiments/skills/mcp-skill-hub/SKILL.md)；ACP 在终端智能体中的实战剖析见 [`OMP_VS_CLAUDE_CODE_COMPARISON.md`](OMP_VS_CLAUDE_CODE_COMPARISON.md)；端侧框架见 [`ON_DEVICE_HARNESS_DESIGN.md`](ON_DEVICE_HARNESS_DESIGN.md)。
+> **边界与前置阅读**：MCP 本地部署实操见 [`experiments/ai-agents-in-depth/chapter4/DOCKER_DEPLOYMENT.md`](../../experiments/ai-agents-in-depth/chapter4/DOCKER_DEPLOYMENT.md)；MCP vs Skill Hub 选型细则见 [`mcp-skill-hub`](../../experiments/ai-agents-in-depth/skills/mcp-skill-hub/SKILL.md)；ACP 在终端智能体中的实战剖析见 [`OMP_VS_CLAUDE_CODE_COMPARISON.md`](OMP_VS_CLAUDE_CODE_COMPARISON.md)；端侧框架见 [`ON_DEVICE_HARNESS_DESIGN.md`](ON_DEVICE_HARNESS_DESIGN.md)。
 > **资料基准时间**：2026-12（MCP、ACP、A2A 与厂商线协议处于快速演进期，落地前请核对对应官方 Spec 最新版本）。
 
 ---
@@ -37,7 +37,7 @@ flowchart TB
 
 ## 二、模型线协议对比（Model Wire Formats）
 
-选择或自建 Provider 适配层（如本仓 `experiments/agentbook/`）时，必须正视三大主流接口的语义差异，切忌把它们当成完全等价的 JSON 包装：
+选择或自建 Provider 适配层（如本仓 `experiments/ai-agents-in-depth/agentbook/`）时，必须正视三大主流接口的语义差异，切忌把它们当成完全等价的 JSON 包装：
 
 | 工程维度 | OpenAI Chat Completions (`/v1/chat/completions`) | OpenAI Responses API (`/v1/responses`) | Anthropic Messages API (`/v1/messages`) |
 | :--- | :--- | :--- | :--- |

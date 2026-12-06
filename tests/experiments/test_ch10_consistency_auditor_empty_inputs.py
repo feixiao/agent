@@ -5,7 +5,7 @@ import pytest
 
 _module_path = (
     Path(__file__).resolve().parent.parent.parent / "experiments"
-    / "chapter10"
+    / "ai-agents-in-depth" / "chapter10"
     / "book-translation"
     / "consistency_auditor.py"
 )

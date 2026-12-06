@@ -1,6 +1,6 @@
 # Agent 评测与数据飞轮底座 (`evals/`)
 
-> **定位**：补齐 `README.md` 与 `AGENT.md` 规划的顶层 `evals/` 评测底座，融合 [`google-deepmind/gbench`](https://github.com/google-deepmind/gbench)、[`UKGovernmentBEIS/inspect_ai`](https://github.com/UKGovernmentBEIS/inspect_ai) 与 [`laude-institute/harbor`](https://github.com/laude-institute/harbor) 的核心工程设计并保持**零第三方重依赖（纯 Python 标准库）**，与 `core/` Harness 运行时及 `experiments/chapter7/` 配套实验形成闭环。
+> **定位**：补齐 `README.md` 与 `AGENT.md` 规划的顶层 `evals/` 评测底座，融合 [`google-deepmind/gbench`](https://github.com/google-deepmind/gbench)、[`UKGovernmentBEIS/inspect_ai`](https://github.com/UKGovernmentBEIS/inspect_ai) 与 [`laude-institute/harbor`](https://github.com/laude-institute/harbor) 的核心工程设计并保持**零第三方重依赖（纯 Python 标准库）**，与 `core/` Harness 运行时及 `experiments/ai-agents-in-depth/chapter7/` 配套实验形成闭环。
 
 ---
 
@@ -54,9 +54,9 @@ evals/
 uv run python -m unittest tests/unit/test_evals_gbench.py tests/unit/test_evals_inspect_harbor.py -v
 
 # 运行第 7 章配套实验 7-15 / 7-16 / 7-17（离线 mock 或真实 /v1 端点）
-uv run python experiments/chapter7/gbench-eval/run_gbench_local_smoke.py --mock
-uv run python experiments/chapter7/inspect-ai-eval/run_inspect_eval_demo.py --mock
-uv run python experiments/chapter7/harbor-eval/run_harbor_eval_demo.py --mock
+uv run python experiments/ai-agents-in-depth/chapter7/gbench-eval/run_gbench_local_smoke.py --mock
+uv run python experiments/ai-agents-in-depth/chapter7/inspect-ai-eval/run_inspect_eval_demo.py --mock
+uv run python experiments/ai-agents-in-depth/chapter7/harbor-eval/run_harbor_eval_demo.py --mock
 ```
 
 深度架构解析与选型对比见：

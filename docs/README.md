@@ -11,8 +11,8 @@
 | 决策问题 | 默认工程准则 | 权威深读 |
 | :--- | :--- | :--- |
 | **Workflow 还是 Agent？** | 路径可穷举的确定性业务流（~80% 场景）优先 Workflow；开放式多步探索才用 Agent 循环并设硬步数上限 | [`delivery/CLAUDE_FDE_GUIDE.md`](delivery/CLAUDE_FDE_GUIDE.md) · [`books/AI-Agents-in-Depth-QuickStart.md`](books/AI-Agents-in-Depth-QuickStart.md) |
-| **Prompt vs RAG vs 微调？** | 补新事实用 RAG；改口吻、锁严格格式（JSON/SQL）、蒸馏小模型降本提速才做 SFT/DPO | [`training/LLM_FINETUNING_BEGINNER_GUIDE.md`](training/LLM_FINETUNING_BEGINNER_GUIDE.md) · [`experiments/skills/post-training-strategy/`](../experiments/skills/post-training-strategy/SKILL.md) |
-| **MCP vs Skill vs 内置原语？** | 高频核心动作写内置原语（低线束税）；跨系统标准能力走 MCP；领域 SOP 与按需工作流封装为 Skill；跨组织异步协作才上 A2A | [`architecture/AGENT_PROTOCOLS_LANDSCAPE.md`](architecture/AGENT_PROTOCOLS_LANDSCAPE.md) · [`experiments/skills/mcp-skill-hub/`](../experiments/skills/mcp-skill-hub/SKILL.md) |
+| **Prompt vs RAG vs 微调？** | 补新事实用 RAG；改口吻、锁严格格式（JSON/SQL）、蒸馏小模型降本提速才做 SFT/DPO | [`training/LLM_FINETUNING_BEGINNER_GUIDE.md`](training/LLM_FINETUNING_BEGINNER_GUIDE.md) · [`experiments/ai-agents-in-depth/skills/post-training-strategy/`](../experiments/ai-agents-in-depth/skills/post-training-strategy/SKILL.md) |
+| **MCP vs Skill vs 内置原语？** | 高频核心动作写内置原语（低线束税）；跨系统标准能力走 MCP；领域 SOP 与按需工作流封装为 Skill；跨组织异步协作才上 A2A | [`architecture/AGENT_PROTOCOLS_LANDSCAPE.md`](architecture/AGENT_PROTOCOLS_LANDSCAPE.md) · [`experiments/ai-agents-in-depth/skills/mcp-skill-hub/`](../experiments/ai-agents-in-depth/skills/mcp-skill-hub/SKILL.md) |
 | **端侧系统模型 vs 本地运行时 vs 云端？** | 高频确定性指令本地规则短路（<1ms）；隐私/离线轻量推理走系统模型或 ≤3B 本地运行时（`llama.cpp` / `LiteRT-LM`）；复杂开放推理经脱敏后路由云端 | [`architecture/ON_DEVICE_HARNESS_DESIGN.md`](architecture/ON_DEVICE_HARNESS_DESIGN.md) · [`harness/02_edge_vs_cloud_harness.md`](../harness/02_edge_vs_cloud_harness.md) |
 | **端云工程技术栈怎么选？** | 端侧/车载/机器人用 C++20/Rust（零 GC + GBNF）；云端高并发微服务用 Go（`Eino` / `Genkit`）；算法原型与基线用纯 Python | [`architecture/AGENT_FRAMEWORKS_CPP_GO.md`](architecture/AGENT_FRAMEWORKS_CPP_GO.md) · [`core/native_cpp/README.md`](../core/native_cpp/README.md) |
 | **评测框架怎么选？** | 端到端 Serving+能力联合验证用 `gbench`；Python 研究与沙盒编排用 `Inspect AI`；容器任务与 ATIF 轨迹评测用 `Harbor` | [`architecture/EVAL_FRAMEWORKS_COMPARISON.md`](architecture/EVAL_FRAMEWORKS_COMPARISON.md) · [`evals/README.md`](../evals/README.md) |
@@ -66,6 +66,7 @@
 - [`inference/03-时延优化策略.md`](inference/03-时延优化策略.md) — TTFT / TPOT / E2E 拆解、Continuous Batching、Chunked Prefill、投机采样与压测脚本
 - [`inference/04-Token 路由优化.md`](inference/04-Token%20路由优化.md) — 规则快路径、端云约束、语义分类路由与工具调用级联升级
 - [`inference/05-模型服务化案例.md`](inference/05-模型服务化案例.md) — vLLM / SGLang / Triton 生产配置、智能座舱端云服务化案例与 SLO 监控
+- **配套系统仿真与本地 Serving 实操**：[`experiments/cs2680-mads/`](../experiments/cs2680-mads/README.md)（确定性 `mads/` 全栈仿真器、A4 `mlx-lm` `/metrics` 与 `PagedKVCache` 压测补丁、14 周 CS2680 中文笔记）
 
 ### 8. 多模态与媒体工程 ([`multimodal/`](multimodal/))
 - [`multimodal/AUDIO_VIDEO_MULTIMODAL_HANDBOOK.md`](multimodal/AUDIO_VIDEO_MULTIMODAL_HANDBOOK.md) — 音视频多模态大模型调用、微调决策与端侧部署手册
@@ -82,7 +83,7 @@
 | **核心白盒运行时** | 零第三方依赖 Python Harness 基线与 C++20 跨端引擎 | [`core/README.md`](../core/README.md) · [`core/native_cpp/README.md`](../core/native_cpp/README.md) |
 | **工具注册网关** | 极简 `ToolRegistry` 原型与工具暴露约定 | [`tools/README.md`](../tools/README.md) |
 | **评测与数据飞轮** | Subject/Scaffold 双轴锁、Golden Set、Pass^k 统计、Prefix Regression、Inspect AI/Harbor 适配器 | [`evals/README.md`](../evals/README.md) |
-| **10 章实战实验 + 22 Skills** | 《深入理解 AI Agent》109 个可运行实验、共享 Provider 适配与 22 个开发技能包 | [`experiments/README.md`](../experiments/README.md) · [`experiments/skills/README.md`](../experiments/skills/README.md) |
+| **10 章实战实验 + 扩展 Lab + 22 Skills** | 《深入理解 AI Agent》109 个可运行实验、MLX 微调 Lab、Harvard CS2680 系统优化套件与 22 个开发技能包 | [`experiments/README.md`](../experiments/README.md) · [`experiments/cs2680-mads/README.md`](../experiments/cs2680-mads/README.md) · [`experiments/ai-agents-in-depth/skills/README.md`](../experiments/ai-agents-in-depth/skills/README.md) |
 | **端侧硬件与多模态套件** | Mac Studio / Android Pixel 10 / Jetson 硬件部署规范与本地音视频实操 Lab | [`perception/edge_platforms/README.md`](../perception/edge_platforms/README.md) · [`perception/labs/README.md`](../perception/labs/README.md) |
 | **垂直应用与独立子项目** | 车载智能座舱架构、Mac Apple Silicon 单机脱网高保真 TTS | [`apps/cockpit_agent/ReadMe.md`](../apps/cockpit_agent/ReadMe.md) · [`mac_standalone_tts/README.md`](../mac_standalone_tts/README.md) |
 

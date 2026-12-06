@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 # Ensure chapter2/prompt-injection is importable.
-_ch2 = (Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter2" / "prompt-injection").resolve()
+_ch2 = (Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter2" / "prompt-injection").resolve()
 if str(_ch2) not in sys.path:
     sys.path.insert(0, str(_ch2))
 

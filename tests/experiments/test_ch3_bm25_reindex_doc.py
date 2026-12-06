@@ -3,7 +3,7 @@ import pytest
 import os
 import sys
 
-sys.path.insert(0, os.path.abspath("experiments/chapter3/sparse-embedding"))
+sys.path.insert(0, os.path.abspath("experiments/ai-agents-in-depth/chapter3/sparse-embedding"))
 
 from bm25_engine import InvertedIndex, BM25  # noqa: E402
 

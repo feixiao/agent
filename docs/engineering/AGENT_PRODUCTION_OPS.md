@@ -96,7 +96,7 @@ def run_turn(session_id: str, tenant_id: str, subject_hash: str, scaffold_hash: 
 
 | 线上告警现象 | 最高概率根因 | 立即排查动作 |
 | :--- | :--- | :--- |
-| **Prompt Cache 命中率突然腰斩** | System Prompt 前缀混入时间戳/随机 ID；工具列表排序不稳定；超过缓存 TTL 才发下一轮 | 抓两条连续请求的完整前缀做字节级 `diff`；检查工具注册顺序是否已按名称排序（详见 [`kv-cache-design`](../../experiments/skills/kv-cache-design/SKILL.md)） |
+| **Prompt Cache 命中率突然腰斩** | System Prompt 前缀混入时间戳/随机 ID；工具列表排序不稳定；超过缓存 TTL 才发下一轮 | 抓两条连续请求的完整前缀做字节级 `diff`；检查工具注册顺序是否已按名称排序（详见 [`kv-cache-design`](../../experiments/ai-agents-in-depth/skills/kv-cache-design/SKILL.md)） |
 | **TTFT P99 飙升但模型负载未满** | 大体积 Tool 输出未截断撑爆 Prefill；未开启 Chunked Prefill；上游连接池耗尽 | 查 `tool.output_bytes` Top-10 与并发 Prefill 队列深度（详见 [`SERVING_AND_STRUCTURED_OUTPUT.md`](SERVING_AND_STRUCTURED_OUTPUT.md)） |
 | **单任务成本飙升、步数拉满** | 外部工具持续返回模糊错误，模型反复微调参数重试；或缺少连续错误/重复调用熔断 | 按 `agent.breaker.reason` 与 `tool.name` 聚合，核查工具错误提示是否给出明确可操作修复建议 |
 | **Tool Call 解析失败率突然上升** | 升级模型或推理引擎后 Chat Template / Tool Parser 错配 | 立即运行 [`evals/benchmarks/golden_set.py`](../../evals/benchmarks/golden_set.py) 的 Chat Template 成对隔离诊断（`template_broken` vs `model_weak`） |
@@ -147,7 +147,7 @@ groups:
 
 ### 3.2 跨厂商故障转移与阶梯降级
 
-参考 [`experiments/chapter5/provider-failover/README.md`](../../experiments/chapter5/provider-failover/README.md) 与 [`error-recovery`](../../experiments/skills/error-recovery/SKILL.md)，生产路由按三级阶梯降级：
+参考 [`experiments/ai-agents-in-depth/chapter5/provider-failover/README.md`](../../experiments/ai-agents-in-depth/chapter5/provider-failover/README.md) 与 [`error-recovery`](../../experiments/ai-agents-in-depth/skills/error-recovery/SKILL.md)，生产路由按三级阶梯降级：
 
 | 级别 | 触发条件 | 降级动作 | 约束条件 |
 | :--- | :--- | :--- | :--- |
@@ -190,7 +190,7 @@ flowchart LR
 2. **隐私脱敏与切片（Sanitize）**：在落盘前执行 PII 与凭证脱敏（姓名/手机号/Token/内部域名替换为稳定占位符），确保样本可安全供研发与评测使用。
 3. **首错归因分流（Triage）**：用 [`evals/prefix_regression/locator.py`](../../evals/prefix_regression/locator.py) 定位首个出错步后按根因分流：
    - **模板/协议/工具边界问题** → 立即修 Harness/Tool 代码，并导出为 `PrefixRegressionCase` 固化进 CI Golden Set；
-   - **推理习惯/过早宣称完成/格式漂移** → 积累为成对 `(chosen, rejected)` 偏好数据，按 [`bad-case-to-dpo`](../../experiments/skills/bad-case-to-dpo/SKILL.md) 流程定期做 SFT/DPO 迭代。
+   - **推理习惯/过早宣称完成/格式漂移** → 积累为成对 `(chosen, rejected)` 偏好数据，按 [`bad-case-to-dpo`](../../experiments/ai-agents-in-depth/skills/bad-case-to-dpo/SKILL.md) 流程定期做 SFT/DPO 迭代。
 4. **防回归闭环**：每新增一条线上 P1 Bad Case，必须伴随至少一条可自动复现的回归用例合入评测集。
 
 ---

@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from unittest.mock import MagicMock
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "experiments" / "chapter2" / "system-hint"))
+sys.path.insert(0, str(Path(__file__).parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter2" / "system-hint"))
 from agent import SystemHintAgent
 
 

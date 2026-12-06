@@ -2,7 +2,7 @@ import pytest
 import sys
 import os
 
-sys.path.insert(0, os.path.abspath("experiments/chapter9/trajectory-verifier"))
+sys.path.insert(0, os.path.abspath("experiments/ai-agents-in-depth/chapter9/trajectory-verifier"))
 
 from verifier import _assistant_text, ProcessVerifier, PASS
 

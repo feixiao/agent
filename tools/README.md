@@ -18,7 +18,7 @@
 
 如果你在找完整的工具发现、语义路由、MCP Docker 部署或生产级工具运行时实现，请直接查阅仓库中已落地的模块：
 
-- **第 4 章工具工程实验（含 MCP 部署、动态发现、语义路由与协同审批）**：[`experiments/chapter4/README.md`](../experiments/chapter4/README.md) · [`experiments/chapter4/DOCKER_DEPLOYMENT.md`](../experiments/chapter4/DOCKER_DEPLOYMENT.md)
-- **MCP vs Skill Hub 选型决策 Skill**：[`experiments/skills/mcp-skill-hub/SKILL.md`](../experiments/skills/mcp-skill-hub/SKILL.md)
+- **第 4 章工具工程实验（含 MCP 部署、动态发现、语义路由与协同审批）**：[`experiments/ai-agents-in-depth/chapter4/README.md`](../experiments/ai-agents-in-depth/chapter4/README.md) · [`experiments/ai-agents-in-depth/chapter4/DOCKER_DEPLOYMENT.md`](../experiments/ai-agents-in-depth/chapter4/DOCKER_DEPLOYMENT.md)
+- **MCP vs Skill Hub 选型决策 Skill**：[`experiments/ai-agents-in-depth/skills/mcp-skill-hub/SKILL.md`](../experiments/ai-agents-in-depth/skills/mcp-skill-hub/SKILL.md)
 - **工具运行时与认知卸载实施规格**：[`harness/05_harness_developer_implementation_notes.md`](../harness/05_harness_developer_implementation_notes.md)（§5）
 - **C++20 端侧工具注册表与权限沙箱**：[`core/native_cpp/README.md`](../core/native_cpp/README.md)

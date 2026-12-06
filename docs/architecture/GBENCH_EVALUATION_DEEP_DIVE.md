@@ -1,6 +1,6 @@
 # Google DeepMind `gbench` 架构深解与 Agent 评估工程落地
 
-> **文档定位**：针对仓库当前在系统化评测基准、Serving 性能与能力联合度量、Scaffold 版本控制及模板隔离诊断上的缺口，深度拆解开源项目 [`google-deepmind/gbench`](https://github.com/google-deepmind/gbench)（Apache-2.0，`v0.5.0.post1`）的工程架构，并给出其与本仓库 [`evals/`](../../evals/README.md) 及 [`experiments/chapter7/`](../../experiments/chapter7/README.md) 的完整映射。  
+> **文档定位**：针对仓库当前在系统化评测基准、Serving 性能与能力联合度量、Scaffold 版本控制及模板隔离诊断上的缺口，深度拆解开源项目 [`google-deepmind/gbench`](https://github.com/google-deepmind/gbench)（Apache-2.0，`v0.5.0.post1`）的工程架构，并给出其与本仓库 [`evals/`](../../evals/README.md) 及 [`experiments/ai-agents-in-depth/chapter7/`](../../experiments/ai-agents-in-depth/chapter7/README.md) 的完整映射。  
 > **核心公式**：$$\text{Agent} = \text{Model（概率模型引擎）} + \text{Harness（确定性工程底座）}$$  
 > **评测第一公理**：不同时锁定 **Subject（权重/量化）** 与 **Scaffold（提示/模板/解码/服务环境/负载形态）** 的评测分数，无法分辨是模型进步还是测量尺子发生了漂移。
 
@@ -125,5 +125,5 @@
 | `gbench/runners/golden.py` + `docs/golden-set.md` | [`evals/benchmarks/golden_set.py`](../../evals/benchmarks/golden_set.py) | Golden Set 三态/四态分离、`python_exec`、双边断言、Chat Template 成对诊断与 `/v1` 接入 |
 | `gbench/analysis/statistics.py` + `docs/results.md` | [`evals/metrics/statistics.py`](../../evals/metrics/statistics.py) & [`evals/metrics/reliability.py`](../../evals/metrics/reliability.py) | `tail_validity`、块自举、`Pass^k` / `Pass@k`、`infra_required` 诚实上报 |
 | 故障定位与回归飞轮 | [`evals/prefix_regression/locator.py`](../../evals/prefix_regression/locator.py) | 多步轨迹 First Mistake 二分定位与前缀回归用例冻结 |
-| 端到端评测实战（第 7 章） | [`experiments/chapter7/gbench-eval/`](../../experiments/chapter7/gbench-eval/README.md) | 官方 `gbench` CLI 对接指南 + 离线 `--mock` / 在线 `/v1` 一体化脚本 |
+| 端到端评测实战（第 7 章） | [`experiments/ai-agents-in-depth/chapter7/gbench-eval/`](../../experiments/ai-agents-in-depth/chapter7/gbench-eval/README.md) | 官方 `gbench` CLI 对接指南 + 离线 `--mock` / 在线 `/v1` 一体化脚本 |
 | 核心测试守卫 | [`tests/unit/test_evals_gbench.py`](../../tests/unit/test_evals_gbench.py) | 覆盖 `evals/` 全模块与 `7-15` 离线冒烟路径的高频单元测试 |

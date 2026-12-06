@@ -6,7 +6,7 @@ import pytest
 from unittest.mock import MagicMock
 
 _module_path = (
-    Path(__file__).resolve().parent.parent.parent / "experiments" / "chapter1" / "search-codegen" / "agent.py"
+    Path(__file__).resolve().parent.parent.parent / "experiments" / "ai-agents-in-depth" / "chapter1" / "search-codegen" / "agent.py"
 )
 _spec = importlib.util.spec_from_file_location("search_codegen_agent", _module_path)
 _module = importlib.util.module_from_spec(_spec)
