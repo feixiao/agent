@@ -30,7 +30,9 @@ agent/
 │   ├── design_patterns/       # 设计模式白皮书（对应 xindoo/agentic-design-patterns）
 │   ├── architecture/          # Harness 速览、协议全景、端侧设计、C++/Go 选型、OMP vs Claude Code、Eval 对比
 │   ├── engineering/           # 生产可观测性与运维、安全威胁模型与权限治理、Serving 选型与约束解码
-│   ├── training/              # 模型微调与后训练手册（MLX 实战指南）
+│   ├── training/              # 模型微调与后训练手册（MLX 入门、SFT、DPO、GRPO、评测集与 badcase 归因）
+│   ├── data/                  # 指令数据构造、领域知识注入、长期记忆机制设计
+│   ├── inference/             # 推理优化：本地推理、云端推理架构、时延优化、Token 路由、模型服务化
 │   ├── multimodal/            # 音视频端侧手册与 OpenMotion 部署指南
 │   └── delivery/              # 企业级交付与 FDE 方法论（CLAUDE_FDE_GUIDE.md）
 │
@@ -112,7 +114,8 @@ agent/
   - **原型与算法基线 (Python)**：本仓库 `core/` 充当跨端状态机与排雷逻辑的 Reference Implementation，保持零第三方依赖以便 1:1 直译或绑定。
   - 知识库总索引与架构决策速查：[`docs/README.md`](docs/README.md) · Harness 专题知识库：[`harness/README.md`](harness/README.md)；
   - 生产运维、安全与推理基线：[`docs/engineering/AGENT_PRODUCTION_OPS.md`](docs/engineering/AGENT_PRODUCTION_OPS.md) · [`docs/engineering/AGENT_SECURITY_THREAT_MODEL.md`](docs/engineering/AGENT_SECURITY_THREAT_MODEL.md) · [`docs/engineering/SERVING_AND_STRUCTURED_OUTPUT.md`](docs/engineering/SERVING_AND_STRUCTURED_OUTPUT.md)；
-  - 协议全景、跨端框架与交付方法论：[`docs/architecture/AGENT_PROTOCOLS_LANDSCAPE.md`](docs/architecture/AGENT_PROTOCOLS_LANDSCAPE.md) · [`docs/architecture/AGENT_FRAMEWORKS_CPP_GO.md`](docs/architecture/AGENT_FRAMEWORKS_CPP_GO.md) · [`core/native_cpp/README.md`](core/native_cpp/README.md) · [`docs/delivery/CLAUDE_FDE_GUIDE.md`](docs/delivery/CLAUDE_FDE_GUIDE.md)。
+  - 协议全景、跨端框架与交付方法论：[`docs/architecture/AGENT_PROTOCOLS_LANDSCAPE.md`](docs/architecture/AGENT_PROTOCOLS_LANDSCAPE.md) · [`docs/architecture/AGENT_FRAMEWORKS_CPP_GO.md`](docs/architecture/AGENT_FRAMEWORKS_CPP_GO.md) · [`core/native_cpp/README.md`](core/native_cpp/README.md) · [`docs/delivery/CLAUDE_FDE_GUIDE.md`](docs/delivery/CLAUDE_FDE_GUIDE.md)；
+  - 训练、数据与端云推理专题：[`docs/training/00-模型训练与微调.md`](docs/training/00-模型训练与微调.md) · [`docs/data/`](docs/data/) · [`docs/inference/`](docs/inference/)。
 
 
 ## 四、 常用开发与测试指令 (uv 管理)
