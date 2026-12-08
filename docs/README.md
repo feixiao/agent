@@ -27,7 +27,9 @@
 ### 1. 理论与书籍 ([`books/`](books/README.md))
 - [`books/README.md`](books/README.md) — 书籍索引中心与阅读路径
 - [`books/AI-Agents-in-Depth-QuickStart.md`](books/AI-Agents-in-Depth-QuickStart.md) — 《深入理解 AI Agent》核心速查、$Pass^k = p^k$ 与 12 大排雷归因地图
-- [`books/AI-Agent-Application-Development-Guide.md`](books/AI-Agent-Application-Development-Guide.md) — 《AI Agent 开发实战》企业工程化、三大多 Agent 框架选型与研报系统实战
+- [`AI-Agent-Application-Development-Guide.md`](../AI-Agent-Application-Development-Guide.md) — 《AI Agent 开发实战》企业工程化、三大多 Agent 框架选型与研报系统实战（位于仓库根目录）
+- [`AI-Agent-Product-Manager-Guide.md`](../AI-Agent-Product-Manager-Guide.md) — AI Agent 产品经理实战指南（$Pass^k$ 生死线、三态权限闸门、评测与运维 SOP，位于仓库根目录）
+- [`todolist.md`](../todolist.md) — 按角色分阶段实战闯关与阅读路径清单（位于仓库根目录）
 - 电子书资源：`AI-Agents-in-Depth-zh-CN.epub`、`agentic-design-patterns-cn.epub`、`agentic-design-patterns-en.epub`
 
 ### 2. 设计模式 ([`design_patterns/`](design_patterns/README.md))
@@ -35,6 +37,8 @@
 
 ### 3. 架构白皮书与选型 ([`architecture/`](architecture/))
 - [`architecture/ai-agent-harness-architecture.md`](architecture/ai-agent-harness-architecture.md) — AI Agent Harness 一页全景速览（深度专题与实现规格见 [`harness/`](../harness/README.md)）
+- [`architecture/01_general_agent_harness_architecture_specification.md`](architecture/01_general_agent_harness_architecture_specification.md) — 通用 Agent Harness 架构设计规范（状态外置、五层标准架构与五大开源项目深度剖析）
+- [`architecture/02_personal_voice_assistant_harness_architecture.md`](architecture/02_personal_voice_assistant_harness_architecture.md) — 个人语音助手 Harness 与端云协同工程范式（以 FastAvatar 为例剖析 AEC、首句微切与 Barge-in $\le 50\text{ms}$）
 - [`architecture/ON_DEVICE_HARNESS_DESIGN.md`](architecture/ON_DEVICE_HARNESS_DESIGN.md) — Android / iOS / Mac 端侧开放助手 Harness 设计（C++20 核心实现见 [`core/native_cpp/`](../core/native_cpp/README.md)）
 - [`architecture/AGENT_FRAMEWORKS_CPP_GO.md`](architecture/AGENT_FRAMEWORKS_CPP_GO.md) — 端侧 C++ (`llama.cpp` / `MNN-LLM`) 与云端 Go (`Eino` / `Genkit`) 工业选型
 - [`architecture/OMP_VS_CLAUDE_CODE_COMPARISON.md`](architecture/OMP_VS_CLAUDE_CODE_COMPARISON.md) — OMP (Oh My Pi) 与 Claude Code 终端智能体深度对比

@@ -429,4 +429,4 @@ LangGraph 将大模型交互建模为**有向循环状态图（Directed Cyclic G
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-> 💡 **详细开源框架选型、架构图与 Protobuf 契约**：详见全套实战白皮书 [`docs/architecture/AGENT_FRAMEWORKS_CPP_GO.md`](../architecture/AGENT_FRAMEWORKS_CPP_GO.md)。
+> 💡 **详细开源框架选型、架构图与 Protobuf 契约**：详见全套实战白皮书 [`docs/architecture/AGENT_FRAMEWORKS_CPP_GO.md`](docs/architecture/AGENT_FRAMEWORKS_CPP_GO.md)。

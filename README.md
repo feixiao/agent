@@ -4,7 +4,7 @@
 >
 > 商业级 Agent 的本质，是用确定性的 Harness 工程对抗模型单步不确定性的复合放大（$Pass^k = p^k$）。本仓库是面向工程落地与架构进阶的 **AI Agent 全栈专家实战体系**——覆盖编排模式、确定性微内核、五层生态协议、记忆与数据工程、评测归因、端云推理优化、后训练对齐（SFT/DPO/GRPO）、生产安全运维与跨语言（Python / C++20 / Go）垂类落地。
 >
-> 全仓知识库总索引与高频架构决策速查表见 [`docs/README.md`](docs/README.md)；AI 协作与工程规范见 [`AGENT.md`](AGENT.md)；零基础速通先看 [`docs/books/AI-Agents-in-Depth-QuickStart.md`](docs/books/AI-Agents-in-Depth-QuickStart.md)。
+> 全仓知识库总索引与高频架构决策速查表见 [`docs/README.md`](docs/README.md)；分阶段闯关打卡清单见 [`todolist.md`](todolist.md)；AI 产品经理方法论见 [`AI-Agent-Product-Manager-Guide.md`](AI-Agent-Product-Manager-Guide.md)；AI 协作与工程规范见 [`AGENT.md`](AGENT.md)；零基础速通先看 [`docs/books/AI-Agents-in-Depth-QuickStart.md`](docs/books/AI-Agents-in-Depth-QuickStart.md)。
 
 ---
 
@@ -12,9 +12,10 @@
 
 | 你的角色 / 目标 | 推荐直达路径 |
 | :--- | :--- |
-| **体系入门 / 全局速览** | [`docs/books/AI-Agents-in-Depth-QuickStart.md`](docs/books/AI-Agents-in-Depth-QuickStart.md) → [`patterns/README.md`](patterns/README.md) → [`core/README.md`](core/README.md) |
-| **Harness 内核与架构师** | [`harness/README.md`](harness/README.md)（`01`–`05` 全套）→ [`docs/architecture/AGENT_PROTOCOLS_LANDSCAPE.md`](docs/architecture/AGENT_PROTOCOLS_LANDSCAPE.md) → [`docs/architecture/OMP_VS_CLAUDE_CODE_COMPARISON.md`](docs/architecture/OMP_VS_CLAUDE_CODE_COMPARISON.md) |
-| **端侧 / C++20 / 多模态工程师** | [`docs/architecture/ON_DEVICE_HARNESS_DESIGN.md`](docs/architecture/ON_DEVICE_HARNESS_DESIGN.md) → [`core/native_cpp/README.md`](core/native_cpp/README.md) → [`perception/edge_platforms/README.md`](perception/edge_platforms/README.md) → [`mac_standalone_tts/README.md`](mac_standalone_tts/README.md) |
+| **体系入门 / 全局速览** | [`docs/books/AI-Agents-in-Depth-QuickStart.md`](docs/books/AI-Agents-in-Depth-QuickStart.md) → [`todolist.md`](todolist.md) → [`patterns/README.md`](patterns/README.md) → [`core/README.md`](core/README.md) |
+| **AI 产品经理 / 技术负责人** | [`AI-Agent-Product-Manager-Guide.md`](AI-Agent-Product-Manager-Guide.md) → [`AI-Agent-Application-Development-Guide.md`](AI-Agent-Application-Development-Guide.md) → [`todolist.md`](todolist.md) |
+| **Harness 内核与架构师** | [`harness/README.md`](harness/README.md)（`01`–`05` 全套）→ [`docs/architecture/01_general_agent_harness_architecture_specification.md`](docs/architecture/01_general_agent_harness_architecture_specification.md) → [`docs/architecture/AGENT_PROTOCOLS_LANDSCAPE.md`](docs/architecture/AGENT_PROTOCOLS_LANDSCAPE.md) → [`docs/architecture/OMP_VS_CLAUDE_CODE_COMPARISON.md`](docs/architecture/OMP_VS_CLAUDE_CODE_COMPARISON.md) |
+| **端侧 / C++20 / 多模态工程师** | [`docs/architecture/ON_DEVICE_HARNESS_DESIGN.md`](docs/architecture/ON_DEVICE_HARNESS_DESIGN.md) → [`docs/architecture/02_personal_voice_assistant_harness_architecture.md`](docs/architecture/02_personal_voice_assistant_harness_architecture.md) → [`core/native_cpp/README.md`](core/native_cpp/README.md) → [`perception/edge_platforms/README.md`](perception/edge_platforms/README.md) → [`mac_standalone_tts/README.md`](mac_standalone_tts/README.md) |
 | **评测、推理与微调工程师** | [`evals/README.md`](evals/README.md) → [`docs/engineering/SERVING_AND_STRUCTURED_OUTPUT.md`](docs/engineering/SERVING_AND_STRUCTURED_OUTPUT.md) → [`docs/inference/`](docs/inference/) → [`docs/training/00-模型训练与微调.md`](docs/training/00-模型训练与微调.md) · [`docs/training/LLM_FINETUNING_BEGINNER_GUIDE.md`](docs/training/LLM_FINETUNING_BEGINNER_GUIDE.md) → [`docs/data/`](docs/data/) |
 | **生产运维 / 安全 / FDE 工程师** | [`docs/engineering/AGENT_PRODUCTION_OPS.md`](docs/engineering/AGENT_PRODUCTION_OPS.md) → [`docs/engineering/AGENT_SECURITY_THREAT_MODEL.md`](docs/engineering/AGENT_SECURITY_THREAT_MODEL.md) → [`docs/delivery/CLAUDE_FDE_GUIDE.md`](docs/delivery/CLAUDE_FDE_GUIDE.md) |
 
@@ -54,7 +55,7 @@
 
 ### Stage 2 · 确定性 Harness 内核与五层生态协议
 - **核心问题**：消除大框架带来的“高线束税（High Harness Tax）”，用极简白盒底盘实现状态机控制、死循环熔断、KV-Cache 前缀静止、工具沙箱幂等与渐进式协议治理（Model Wire × MCP × ACP × A2A × Skills）。
-- **权威深读**：[`harness/README.md`](harness/README.md)（`01`–`05` 全套，重点精读 [`04_hermes_agent_harness_deep_dive.md`](harness/04_hermes_agent_harness_deep_dive.md) 与 [`05_harness_developer_implementation_notes.md`](harness/05_harness_developer_implementation_notes.md)）· [`docs/architecture/AGENT_PROTOCOLS_LANDSCAPE.md`](docs/architecture/AGENT_PROTOCOLS_LANDSCAPE.md)
+- **权威深读**：[`harness/README.md`](harness/README.md)（`01`–`05` 全套，重点精读 [`04_hermes_agent_harness_deep_dive.md`](harness/04_hermes_agent_harness_deep_dive.md) 与 [`05_harness_developer_implementation_notes.md`](harness/05_harness_developer_implementation_notes.md)）· [`docs/architecture/01_general_agent_harness_architecture_specification.md`](docs/architecture/01_general_agent_harness_architecture_specification.md) · [`docs/architecture/AGENT_PROTOCOLS_LANDSCAPE.md`](docs/architecture/AGENT_PROTOCOLS_LANDSCAPE.md)
 - **代码与实验**：[`core/README.md`](core/README.md) · [`tools/README.md`](tools/README.md) · [`harness/examples/`](harness/examples/) · [`experiments/ai-agents-in-depth/chapter4/README.md`](experiments/ai-agents-in-depth/chapter4/README.md)
 - **验收标准**：跑通 `uv run python -m unittest discover tests` 与 `harness/examples/` 最小内核，能按 `harness/05` 的 27 项走查清单审计自研 Agent 运行时。
 
@@ -84,13 +85,13 @@
 
 ### Stage 7 · 生产可观测性、安全威胁模型与企业交付
 - **核心问题**：补齐生产上线最后一公里——OTel 四层 Trace、SLO/成本/缓存命中率告警、多租户限流降级与 Shadow 灰度；防御 Prompt/MCP/Memory 投毒、PEDO、凭证外泄等七大攻击面，落地 L0–L3 分级审批与 FDE 试点交付方法论。
-- **权威深读**：[`docs/engineering/AGENT_PRODUCTION_OPS.md`](docs/engineering/AGENT_PRODUCTION_OPS.md) · [`docs/engineering/AGENT_SECURITY_THREAT_MODEL.md`](docs/engineering/AGENT_SECURITY_THREAT_MODEL.md) · [`docs/delivery/CLAUDE_FDE_GUIDE.md`](docs/delivery/CLAUDE_FDE_GUIDE.md) · [`docs/books/AI-Agent-Application-Development-Guide.md`](docs/books/AI-Agent-Application-Development-Guide.md)
+- **权威深读**：[`docs/engineering/AGENT_PRODUCTION_OPS.md`](docs/engineering/AGENT_PRODUCTION_OPS.md) · [`docs/engineering/AGENT_SECURITY_THREAT_MODEL.md`](docs/engineering/AGENT_SECURITY_THREAT_MODEL.md) · [`docs/delivery/CLAUDE_FDE_GUIDE.md`](docs/delivery/CLAUDE_FDE_GUIDE.md) · [`AI-Agent-Application-Development-Guide.md`](AI-Agent-Application-Development-Guide.md) · [`AI-Agent-Product-Manager-Guide.md`](AI-Agent-Product-Manager-Guide.md)
 - **代码与实验**：[`core/sandbox/`](core/sandbox/) · [`core/loop/`](core/loop/) · [`experiments/ai-agents-in-depth/skills/README.md`](experiments/ai-agents-in-depth/skills/README.md)（22 个生产级 Agent Skills）
 - **验收标准**：为高风险写工具建立唯一幂等键 + L3 HITL 审批门禁，并能输出完整的链路追踪、成本账单与红队回归报告。
 
 ### Stage 8 · 跨语言端云底座与垂类系统落地
 - **核心问题**：突破纯 Python 原型天花板——端侧/车载/机器人用 C++20 零 GC 内核（`libagent_harness` + C ABI），云端高并发网关用 Go（`cloudwego/eino`），并将体系落地到终端 Coding Agent（Claude Code × OMP 阶梯降模）、智能座舱与端侧音视频多模态场景。
-- **权威深读**：[`docs/architecture/AGENT_FRAMEWORKS_CPP_GO.md`](docs/architecture/AGENT_FRAMEWORKS_CPP_GO.md) · [`docs/architecture/ON_DEVICE_HARNESS_DESIGN.md`](docs/architecture/ON_DEVICE_HARNESS_DESIGN.md) · [`docs/architecture/OMP_VS_CLAUDE_CODE_COMPARISON.md`](docs/architecture/OMP_VS_CLAUDE_CODE_COMPARISON.md) · [`docs/multimodal/AUDIO_VIDEO_MULTIMODAL_HANDBOOK.md`](docs/multimodal/AUDIO_VIDEO_MULTIMODAL_HANDBOOK.md)
+- **权威深读**：[`docs/architecture/AGENT_FRAMEWORKS_CPP_GO.md`](docs/architecture/AGENT_FRAMEWORKS_CPP_GO.md) · [`docs/architecture/ON_DEVICE_HARNESS_DESIGN.md`](docs/architecture/ON_DEVICE_HARNESS_DESIGN.md) · [`docs/architecture/02_personal_voice_assistant_harness_architecture.md`](docs/architecture/02_personal_voice_assistant_harness_architecture.md) · [`docs/architecture/OMP_VS_CLAUDE_CODE_COMPARISON.md`](docs/architecture/OMP_VS_CLAUDE_CODE_COMPARISON.md) · [`docs/multimodal/AUDIO_VIDEO_MULTIMODAL_HANDBOOK.md`](docs/multimodal/AUDIO_VIDEO_MULTIMODAL_HANDBOOK.md)
 - **代码与实验**：[`core/native_cpp/README.md`](core/native_cpp/README.md) · [`apps/cockpit_agent/ReadMe.md`](apps/cockpit_agent/ReadMe.md) · [`experiments/ai-agents-in-depth/chapter5/README.md`](experiments/ai-agents-in-depth/chapter5/README.md)（Coding Agent）· [`experiments/ai-agents-in-depth/chapter6/README.md`](experiments/ai-agents-in-depth/chapter6/README.md) · [`experiments/ai-agents-in-depth/chapter10/README.md`](experiments/ai-agents-in-depth/chapter10/README.md)（多 Agent 协作）· [`perception/labs/README.md`](perception/labs/README.md) · [`mac_standalone_tts/README.md`](mac_standalone_tts/README.md)
 - **验收标准**：能编排端云双环（端侧毫秒级规则/小模型短路 + 云端脱敏升级），并编译运行 C++20 Harness 单测或端到端垂类 Demo。
 
@@ -117,6 +118,11 @@ uv sync --extra evals                  # 评测套件
 
 # 5. 运行章节实验示例
 uv run python experiments/ai-agents-in-depth/chapter1/context/main.py --help
+
+# 6. 构建并验证原生 C++20 Harness 底盘与微秒级基准
+cmake -S core/native_cpp -B core/native_cpp/build && cmake --build core/native_cpp/build
+ctest --test-dir core/native_cpp/build --output-on-failure
+./core/native_cpp/build/harness_benchmark 5000
 ```
 
 ---
@@ -129,7 +135,7 @@ agent/
 │   ├── README.md                  # 知识库总索引与高频架构决策速查表
 │   ├── books/                     # 经典理论与电子书：《深入理解 AI Agent》、《智能体设计模式》、《AI Agent 开发实战》
 │   ├── design_patterns/           # 8 大设计模式原理与架构文档（对应 xindoo/agentic-design-patterns）
-│   ├── architecture/              # Harness 速览、协议全景、端侧设计、C++/Go 选型、OMP vs Claude Code、Eval 对比
+│   ├── architecture/              # Harness 速览与规范（01/02）、协议全景、端侧设计、C++/Go 选型、OMP vs Claude Code、Eval 对比
 │   ├── engineering/               # 生产可观测性与运维 (Ops)、安全威胁模型与权限治理、Serving 选型与约束解码
 │   ├── training/                  # 模型微调与后训练指南（M4 Max MLX 入门、SFT、DPO、GRPO、评测集与 badcase 归因）
 │   ├── data/                      # 指令数据构造、领域知识注入、长期记忆机制设计
@@ -192,6 +198,9 @@ agent/
 ├── mac_standalone_tts/            # 【独立扩展子项目】Apple Silicon (MPS) 纯本地脱网高保真语音克隆与 TTS
 ├── tests/                         # 单元与回归测试套件（unit / experiments / integration）
 ├── pyproject.toml                 # uv 模块化依赖定义
+├── AI-Agent-Application-Development-Guide.md  # 《AI Agent 开发实战》企业应用篇精髓与三框架选型指南
+├── AI-Agent-Product-Manager-Guide.md          # AI Agent 产品经理实战指南（Pass^k、权限闸门、评估与运维 SOP）
+├── todolist.md                    # 分阶段实战打卡地图与按角色阅读路径
 ├── AGENT.md                       # AI Agent 开发协作规范与检查清单
 └── README.md                      # 本文档
 ```
@@ -207,4 +216,4 @@ agent/
   - [第 1 章 · AI Agent 入门](experiments/ai-agents-in-depth/chapter1/README.md) · [第 2 章 · 上下文工程](experiments/ai-agents-in-depth/chapter2/README.md) · [第 3 章 · 用户记忆与知识库](experiments/ai-agents-in-depth/chapter3/README.md) · [第 4 章 · 工具工程](experiments/ai-agents-in-depth/chapter4/README.md) · [第 5 章 · Coding Agent 与通用智能体](experiments/ai-agents-in-depth/chapter5/README.md)
   - [第 6 章 · 观察与动作空间扩展](experiments/ai-agents-in-depth/chapter6/README.md) · [第 7 章 · Agent 的评估](experiments/ai-agents-in-depth/chapter7/README.md) · [第 8 章 · 模型后训练](experiments/ai-agents-in-depth/chapter8/README.md) · [第 9 章 · Agent 的持续进化](experiments/ai-agents-in-depth/chapter9/README.md) · [第 10 章 · 多 Agent 协作](experiments/ai-agents-in-depth/chapter10/README.md)
   - [22 个生产级 Agent Skills 库](experiments/ai-agents-in-depth/skills/README.md)：支持 Claude Code 与各类 Coding Agent 的即用技能包
-  - [Harvard CS2680 扩展实战套件 (`experiments/cs2680-mads/`)](experiments/cs2680-mads/README.md)：全栈仿真器 `mads/`（Continuous Batching / Paged KV / 投机解码 / TP Prefill）+ A1–A5（Trace Web UI、手写 Runtime、6 杠杆优化、MLX Serving 补丁、Terminal-Bench 评测）+ 14 周中文笔记
+  - [Harvard CS2680 扩展实战套件 (`experiments/cs2680-mads/`)](experiments/cs2680-mads/README.md)（课程中文笔记源仓库：[feixiao/cs2680-harvard](https://github.com/feixiao/cs2680-harvard)）：全栈仿真器 `mads/`（Continuous Batching / Paged KV / 投机解码 / TP Prefill）+ A1–A5（Trace Web UI、手写 Runtime、6 杠杆优化、MLX Serving 补丁、Terminal-Bench 评测）+ 14 周中文笔记
